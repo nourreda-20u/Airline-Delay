@@ -431,7 +431,7 @@ BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
 ASSETS_DIR = BASE_DIR / "assets"
 
-PLOT_CFG = {"displayModeBar": False}
+PLOT_CFG = {"displayModeBar": False, "scrollZoom": False, "doubleClick": False}
 
 MONTH_NAMES = {
     1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
@@ -491,6 +491,7 @@ def style_fig(fig: go.Figure, height: int = 400, title: str | None = None, botto
         template="plotly_white",
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
+        dragmode=False,
         font=dict(family="DM Sans, sans-serif", color="#3B3B5E", size=12.5),
         height=height,
         margin=dict(l=28, r=32, t=58 if title else 28, b=66 if bottom_legend else 38),
@@ -515,6 +516,7 @@ def style_fig(fig: go.Figure, height: int = 400, title: str | None = None, botto
             )
         )
     fig.update_xaxes(
+        fixedrange=True,
         gridcolor="#EFEAE4",
         zerolinecolor="#DFD6CC",
         tickfont=dict(color="#3B3B5E", size=11.5),
@@ -522,6 +524,7 @@ def style_fig(fig: go.Figure, height: int = 400, title: str | None = None, botto
         automargin=True,
     )
     fig.update_yaxes(
+        fixedrange=True,
         gridcolor="#EFEAE4",
         zerolinecolor="#DFD6CC",
         tickfont=dict(color="#3B3B5E", size=11.5),
