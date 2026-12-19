@@ -1,0 +1,6 @@
+cancellation_reason_name,cancelled_flights,total_cancellations,scheduled_flights,share_of_cancellations
+Weather,48851,89884,5819079,0.543489386320146
+Carrier,25262,89884,5819079,0.2810511325708691
+National Air System,15749,89884,5819079,0.17521472119620846
+Security,22,89884,5819079,0.00024475991277646747
+Unknown,0,89884,5819079,0.0

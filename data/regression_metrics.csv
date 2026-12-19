@@ -1,0 +1,10 @@
+model,subgroup,N,MAE,RMSE,R2,clipped_count
+linear,overall,1414962,15.485,34.752,0.0035,15408
+tree,overall,1414962,14.607,34.87,-0.0033,0
+baseline,overall,1414962,16.984,34.873,-0.0035,0
+linear,october,482878,13.973,29.486,-0.0153,960
+tree,october,482878,12.56,29.164,0.0068,0
+baseline,october,482878,15.334,29.64,-0.026,0
+linear,nov_dec,932084,16.268,37.188,0.0055,14448
+tree,nov_dec,932084,15.668,37.487,-0.0106,0
+baseline,nov_dec,932084,17.838,37.296,-0.0003,0
