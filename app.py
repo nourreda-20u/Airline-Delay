@@ -56,9 +56,11 @@ st.markdown(
         border-radius: 5px !important;
     }
 
-    /* Hide only right-side Deploy/ToolbarActions — KEEP stExpandSidebarButton visible! */
+    /* Hide only right-side Deploy/ToolbarActions + Streamlit heading anchor links */
     #MainMenu, footer, div[data-testid="stDecoration"],
-    div[data-testid="stToolbarActions"], div[data-testid="stAppDeployButton"] {
+    div[data-testid="stToolbarActions"], div[data-testid="stAppDeployButton"],
+    div[data-testid="stHeaderActionElements"], a[data-testid="stHeaderActionElements"],
+    .stMarkdown h1 a, .stMarkdown h2 a, .stMarkdown h3 a, .stMarkdown h4 a {
         display: none !important;
         visibility: hidden !important;
     }
