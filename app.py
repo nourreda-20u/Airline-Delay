@@ -56,21 +56,32 @@ st.markdown(
         border-radius: 5px !important;
     }
 
-    /* Clean transparent header — zero top overlap */
-    #MainMenu, footer, div[data-testid="stToolbar"], div[data-testid="stDecoration"] {
+    /* Hide only right-side Deploy/ToolbarActions — KEEP stExpandSidebarButton visible! */
+    #MainMenu, footer, div[data-testid="stDecoration"],
+    div[data-testid="stToolbarActions"], div[data-testid="stAppDeployButton"] {
         display: none !important;
         visibility: hidden !important;
     }
     header[data-testid="stHeader"] {
         background: transparent !important;
         backdrop-filter: none !important;
-        height: 2.2rem !important;
+        height: 3rem !important;
         pointer-events: none !important;
     }
     header[data-testid="stHeader"] button,
+    div[data-testid="stExpandSidebarButton"],
     div[data-testid="stSidebarCollapsedControl"] {
         pointer-events: auto !important;
         color: var(--navy) !important;
+        visibility: visible !important;
+    }
+    div[data-testid="stExpandSidebarButton"] button,
+    div[data-testid="stSidebarCollapsedControl"] button {
+        background: #FFFFFF !important;
+        border: 1px solid #DFD5CA !important;
+        border-radius: 8px !important;
+        color: #1A1D46 !important;
+        box-shadow: 0 1px 4px rgba(26, 29, 70, 0.08) !important;
     }
 
     /* Generous canvas padding + extra bottom clearance for Streamlit Cloud badge */
