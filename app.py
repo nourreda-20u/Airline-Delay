@@ -6,34 +6,34 @@ from plotly.subplots import make_subplots
 import streamlit as st
 
 # =============================================================================
-# Page Config
+# Page Config (Emoji-Free Minimalist SaaS)
 # =============================================================================
 st.set_page_config(
     page_title="Airline Delays 2015 | Apache Spark Analytics",
-    page_icon="✈️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 # =============================================================================
-# Calm Editorial Theme CSS — #F4F0EB · #D5B0B0 · #3B3B5E · #1A1D46
+# Minimalist Editorial SaaS CSS — #F4F0EB · #ECE5DD · #FFFFFF · #1A1D46 · #3B3B5E · #D5B0B0
 # =============================================================================
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
 
     :root {
         --bg-cream: #F4F0EB;
         --bg-sand: #ECE5DD;
         --bg-card: #FFFFFF;
+        --border-hairline: #E5DDD5;
+        --border-sidebar: #DFD5CA;
+        --navy: #1A1D46;
+        --slate: #3B3B5E;
         --rose: #D5B0B0;
         --rose-deep: #A87373;
-        --rose-soft: #F7ECEC;
-        --slate: #3B3B5E;
-        --navy: #1A1D46;
-        --text-muted: #67657C;
-        --border-soft: #E5DDD5;
+        --rose-tint: #F7ECEC;
+        --muted: #67657C;
     }
 
     html, body, [class*="css"] {
@@ -42,10 +42,21 @@ st.markdown(
     }
 
     .stApp {
-        background-color: #F4F0EB;
+        background-color: var(--bg-cream);
     }
 
-    /* Transparent non-blocking top header — zero clipping */
+    /* Unified inline code styling everywhere (overrides Streamlit green default) */
+    .stApp code {
+        font-family: 'JetBrains Mono', monospace !important;
+        font-size: 0.80rem !important;
+        background-color: #F4F0EB !important;
+        color: #1A1D46 !important;
+        border: 1px solid #E5DDD5;
+        padding: 1.5px 5.5px !important;
+        border-radius: 5px !important;
+    }
+
+    /* Clean transparent header — zero top overlap */
     #MainMenu, footer, div[data-testid="stToolbar"], div[data-testid="stDecoration"] {
         display: none !important;
         visibility: hidden !important;
@@ -59,364 +70,399 @@ st.markdown(
     header[data-testid="stHeader"] button,
     div[data-testid="stSidebarCollapsedControl"] {
         pointer-events: auto !important;
-        color: #1A1D46 !important;
+        color: var(--navy) !important;
     }
 
-    /* Generous breathable page padding */
+    /* Generous canvas padding + extra bottom clearance for Streamlit Cloud badge */
     .block-container {
-        padding-top: 2.4rem !important;
-        padding-bottom: 3.5rem !important;
-        padding-left: 2.6rem !important;
-        padding-right: 2.6rem !important;
-        max-width: 1380px;
+        padding-top: 2.1rem !important;
+        padding-bottom: 5.5rem !important;
+        padding-left: 2.5rem !important;
+        padding-right: 2.5rem !important;
+        max-width: 1360px;
     }
 
-    /* Calm Warm-Sand Sidebar */
+    /* =========================================================================
+       Sidebar — Calm Navigation-First SaaS Shell
+       ========================================================================= */
     section[data-testid="stSidebar"] {
-        background-color: #ECE5DD;
-        border-right: 1px solid #DFD5CA;
+        background-color: var(--bg-sand);
+        border-right: 1px solid var(--border-sidebar);
     }
     section[data-testid="stSidebar"] > div {
-        padding-top: 1.8rem;
-        padding-left: 1.25rem;
-        padding-right: 1.25rem;
+        padding-top: 1.5rem;
+        padding-left: 1.05rem;
+        padding-right: 1.05rem;
     }
     .sb-brand {
-        padding-bottom: 16px;
-        margin-bottom: 18px;
+        padding: 0 4px 14px 4px;
+        margin-bottom: 14px;
         border-bottom: 1px solid #DDD2C7;
     }
     .sb-eyebrow {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.11em;
         text-transform: uppercase;
-        color: #A87373;
-        margin-bottom: 4px;
+        color: var(--rose-deep);
+        margin-bottom: 3px;
     }
     .sb-title {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 1.22rem;
+        font-size: 1.15rem;
         font-weight: 800;
-        color: #1A1D46;
+        color: var(--navy);
+        letter-spacing: -0.02em;
         line-height: 1.2;
     }
-    .sb-lbl {
-        font-size: 0.73rem;
-        font-weight: 700;
-        letter-spacing: 0.09em;
+    .sb-group-lbl {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.66rem;
+        font-weight: 600;
+        letter-spacing: 0.11em;
         text-transform: uppercase;
-        color: #3B3B5E;
-        margin: 18px 0 10px 0;
+        color: var(--muted);
+        margin: 14px 0 6px 6px;
     }
-    .sb-card {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
-        border-radius: 14px;
-        padding: 12px 16px;
-        box-shadow: 0 2px 10px rgba(26, 29, 70, 0.03);
+
+    /* Restrained SaaS Sidebar Nav Pills via st.button */
+    section[data-testid="stSidebar"] div[data-testid="stButton"] {
+        margin-bottom: 3px;
     }
-    .sb-row {
+    section[data-testid="stSidebar"] button[kind="secondary"] {
+        background-color: transparent !important;
+        border: 1px solid transparent !important;
+        color: var(--slate) !important;
+        border-radius: 10px !important;
+        padding: 0.48rem 0.85rem !important;
+        font-family: 'DM Sans', sans-serif !important;
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        box-shadow: none !important;
+        transition: background-color 0.14s ease, color 0.14s ease !important;
+    }
+    section[data-testid="stSidebar"] button[kind="secondary"]:hover {
+        background-color: rgba(255, 255, 255, 0.58) !important;
+        color: var(--navy) !important;
+        border-color: transparent !important;
+    }
+    section[data-testid="stSidebar"] button[kind="primary"] {
+        background-color: var(--navy) !important;
+        border: 1px solid var(--navy) !important;
+        color: #F4F0EB !important;
+        border-radius: 10px !important;
+        padding: 0.48rem 0.85rem !important;
+        font-family: 'DM Sans', sans-serif !important;
+        font-size: 0.88rem !important;
+        font-weight: 600 !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        box-shadow: none !important;
+    }
+    section[data-testid="stSidebar"] button[kind="primary"]:hover {
+        background-color: #252857 !important;
+        border-color: #252857 !important;
+    }
+
+    .sb-divider {
+        height: 1px;
+        background: #DDD2C7;
+        margin: 16px 0 12px 0;
+    }
+    .sb-scope-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 10px 13px;
+        margin-bottom: 10px;
+    }
+    .sb-scope-row {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        padding: 7px 0;
-        border-bottom: 1px solid #F2ECE6;
-        font-size: 0.84rem;
+        align-items: baseline;
+        gap: 8px;
+        padding: 4.5px 0;
+        border-bottom: 1px solid #F4F0EB;
+        font-size: 0.78rem;
     }
-    .sb-row:last-child { border-bottom: none; }
-    .sb-k { color: #67657C; }
-    .sb-v {
+    .sb-scope-row:last-child { border-bottom: none; }
+    .sb-scope-k { color: var(--muted); }
+    .sb-scope-v {
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.80rem;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.75rem;
         font-weight: 600;
-        color: #1A1D46;
+        color: var(--navy);
+        text-align: right;
     }
     .roster-item {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 6.5px 0;
-        border-bottom: 1px solid #F2ECE6;
-        font-size: 0.82rem;
-        color: #3B3B5E;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid #F4F0EB;
+        font-size: 0.78rem;
+        color: var(--slate);
     }
     .roster-item:last-child { border-bottom: none; }
     .roster-tag {
         font-family: 'JetBrains Mono', monospace;
+        font-size: 0.67rem;
+        font-weight: 600;
+        background: var(--rose-tint);
+        color: var(--navy);
+        border: 1px solid var(--rose);
+        padding: 1px 6px;
+        border-radius: 5px;
+        min-width: 28px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       Calm Per-Page Header (Replaces Heavy Hero Banner)
+       ========================================================================= */
+    .page-hdr {
+        padding-bottom: 16px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid var(--border-hairline);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .page-kicker {
+        font-family: 'JetBrains Mono', monospace;
         font-size: 0.70rem;
         font-weight: 600;
-        background: #F7ECEC;
-        color: #1A1D46;
-        border: 1px solid #D5B0B0;
-        padding: 2px 7px;
-        border-radius: 6px;
-        min-width: 30px;
-        text-align: center;
-    }
-
-    /* Editorial Hero Banner — Deep Navy with Soft Rose Accent */
-    .hero-banner {
-        background: linear-gradient(135deg, #1A1D46 0%, #272952 60%, #3B3B5E 100%);
-        border-radius: 18px;
-        padding: 30px 34px;
-        margin-bottom: 24px;
-        color: #F4F0EB;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 10px 28px rgba(26, 29, 70, 0.12);
-    }
-    .hero-banner::after {
-        content: "";
-        position: absolute;
-        top: 0; left: 0; bottom: 0;
-        width: 6px;
-        background: #D5B0B0;
-    }
-    .hero-kicker {
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.11em;
         text-transform: uppercase;
-        color: #D5B0B0;
-        margin-bottom: 8px;
+        color: var(--rose-deep);
+        margin-bottom: 5px;
     }
-    .hero-title {
+    .page-title {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 1.85rem;
+        font-size: clamp(1.45rem, 2.1vw, 1.82rem);
         font-weight: 800;
-        color: #FFFFFF;
-        letter-spacing: -0.02em;
-        margin: 0 0 10px 0;
-        line-height: 1.2;
+        color: var(--navy);
+        letter-spacing: -0.025em;
+        margin: 0 0 4px 0;
+        line-height: 1.18;
     }
-    .hero-sub {
-        color: rgba(244, 240, 235, 0.82);
-        font-size: 0.96rem;
-        line-height: 1.6;
-        margin: 0 0 18px 0;
-        max-width: 780px;
+    .page-sub {
+        font-size: 0.91rem;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.5;
     }
-    .hero-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-    .meta-chip {
-        background: rgba(244, 240, 235, 0.10);
-        border: 1px solid rgba(213, 176, 176, 0.35);
-        color: #F4F0EB;
-        padding: 5px 13px;
-        border-radius: 999px;
-        font-size: 0.78rem;
+    .page-badge {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
         font-weight: 500;
+        color: var(--slate);
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        padding: 5px 11px;
+        border-radius: 999px;
+        white-space: nowrap;
     }
 
-    /* Clean Spacious Navigation Tabs */
-    div[data-baseweb="tab-list"] {
-        background: #EAE3DA !important;
-        border: 1px solid #DFD6CC !important;
-        border-radius: 14px !important;
-        padding: 6px !important;
-        gap: 6px !important;
-        margin-bottom: 24px !important;
-    }
-    button[data-baseweb="tab"] {
-        background: transparent !important;
-        border: none !important;
-        border-radius: 10px !important;
-        padding: 9px 15px !important;
-        color: #3B3B5E !important;
-        font-family: 'DM Sans', sans-serif !important;
-        font-size: 0.86rem !important;
-        font-weight: 600 !important;
-        white-space: nowrap !important;
-        transition: all 0.15s ease !important;
-    }
-    button[data-baseweb="tab"]:hover {
-        background: rgba(255, 255, 255, 0.65) !important;
-        color: #1A1D46 !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background: #1A1D46 !important;
-        color: #F4F0EB !important;
-        box-shadow: 0 4px 12px rgba(26, 29, 70, 0.16) !important;
-    }
-    div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] { display: none !important; }
-
-    /* Breathable White KPI Cards — exact uniform height across all rows */
+    /* =========================================================================
+       Flat Minimalist Cards — Zero Clipping, Responsive Heights
+       ========================================================================= */
     .kpi-card {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
-        border-radius: 16px;
-        padding: 20px 22px;
-        height: 142px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 13px;
+        padding: 18px 20px;
+        min-height: 118px;
+        height: 100%;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 4px 16px rgba(26, 29, 70, 0.04);
-    }
-    .kpi-bar {
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 4px;
+        box-shadow: 0 1px 2px rgba(26, 29, 70, 0.03);
     }
     .kpi-label {
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #3B3B5E;
-        margin-top: 2px;
+        color: var(--muted);
+        line-height: 1.3;
     }
     .kpi-value {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-variant-numeric: tabular-nums;
-        font-size: clamp(1.35rem, 1.65vw, 1.72rem);
+        font-size: clamp(1.24rem, 1.6vw, 1.64rem);
         font-weight: 800;
-        color: #1A1D46;
+        color: var(--navy);
         line-height: 1.2;
-        white-space: nowrap;
         margin: 8px 0 6px 0;
+        word-break: break-word;
     }
     .kpi-sub {
-        font-size: 0.82rem;
-        color: #67657C;
-        line-height: 1.35;
+        font-size: 0.80rem;
+        color: var(--muted);
+        line-height: 1.4;
+    }
+    .kpi-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: middle;
     }
 
-    /* Section Headings with Generous Whitespace */
+    /* Section Headings */
     .sec-title {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 1.22rem;
+        font-size: 1.12rem;
         font-weight: 700;
-        color: #1A1D46;
-        margin: 32px 0 6px 0;
-        letter-spacing: -0.01em;
+        color: var(--navy);
+        margin: 28px 0 4px 0;
+        letter-spacing: -0.015em;
     }
     .sec-desc {
-        font-size: 0.90rem;
-        color: #67657C;
-        margin-bottom: 18px;
-        line-height: 1.55;
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-bottom: 14px;
+        line-height: 1.5;
     }
 
-    /* Clean White Chart Cards — zero padding so Plotly SVG width fits 100% cleanly */
+    /* Chart Cards — zero padding so Plotly SVG fits 100% cleanly */
     div[data-testid="stPlotlyChart"] {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
-        border-radius: 16px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 14px;
         padding: 0 !important;
-        box-shadow: 0 4px 16px rgba(26, 29, 70, 0.04);
+        box-shadow: 0 1px 2px rgba(26, 29, 70, 0.03);
         margin-bottom: 12px;
         overflow: hidden;
     }
 
-    /* Airy 2x2 Pipeline & Summary Cards */
+    /* Pipeline & Takeaway Stage Cards — flexible height, safe badge wrap */
     .stage-card {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
-        border-radius: 16px;
-        padding: 22px 24px;
-        min-height: 148px;
-        margin-bottom: 14px;
-        box-shadow: 0 4px 16px rgba(26, 29, 70, 0.04);
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 13px;
+        padding: 20px 22px;
+        min-height: 142px;
+        height: 100%;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 2px rgba(26, 29, 70, 0.03);
     }
     .stage-badge {
         display: inline-block;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.72rem;
+        font-size: 0.70rem;
         font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 8px;
+        letter-spacing: 0.04em;
+        padding: 3px 9px;
+        border-radius: 6px;
         margin-bottom: 10px;
-        white-space: nowrap;
+        background: #F4F0EB;
+        color: var(--slate);
+        border: 1px solid var(--border-hairline);
+        white-space: normal;
+        line-height: 1.35;
+    }
+    .stage-badge-rose {
+        background: var(--rose-tint);
+        color: var(--navy);
+        border-color: var(--rose);
     }
     .stage-card h4 {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 1.04rem;
+        font-size: 1.0rem;
         font-weight: 700;
-        color: #1A1D46;
-        margin: 0 0 8px 0;
+        color: var(--navy);
+        margin: 0 0 7px 0;
+        line-height: 1.3;
     }
     .stage-card p {
-        font-size: 0.88rem;
-        color: #3B3B5E;
-        line-height: 1.6;
+        font-size: 0.87rem;
+        color: var(--slate);
+        line-height: 1.62;
         margin: 0;
     }
 
-    /* Calm Editorial Insight Boxes */
+    /* Editorial Note / Callout Boxes */
     .note-box {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
-        border-left: 4px solid #1A1D46;
-        border-radius: 14px;
-        padding: 20px 24px;
-        margin: 16px 0;
-        color: #3B3B5E;
-        font-size: 0.90rem;
-        line-height: 1.72;
-        box-shadow: 0 4px 14px rgba(26, 29, 70, 0.03);
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-left: 3px solid var(--navy);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin: 12px 0;
+        color: var(--slate);
+        font-size: 0.88rem;
+        line-height: 1.68;
     }
     .note-rose {
-        border-left-color: #D5B0B0;
-        background: #FDFBFB;
+        border-left-color: var(--rose-deep);
+        background: #FCF9F9;
     }
-    .note-box b { color: #1A1D46; }
-    .note-box code {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.80rem;
-        background: #F4F0EB;
-        color: #1A1D46;
-        padding: 2px 6px;
-        border-radius: 5px;
-    }
+    .note-box b { color: var(--navy); }
 
-    /* Weighted Tree Banner */
+    /* Weighted Tree Status Strip */
     .weighted-banner {
-        background: #F7ECEC;
-        border: 1px solid #D5B0B0;
-        color: #1A1D46;
-        border-radius: 12px;
-        padding: 12px 18px;
-        font-size: 0.88rem;
-        margin: 12px 0 18px 0;
+        background: var(--rose-tint);
+        border: 1px solid var(--rose);
+        color: var(--navy);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 0.86rem;
+        margin: 10px 0 16px 0;
         line-height: 1.5;
     }
 
-    /* Natural White Frames for Original PySpark Matplotlib Plots on Tab 5 */
+    /* Clean White Frames for Original PySpark Diagnostic PNGs */
     div[data-testid="stImage"] {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
-        border-radius: 16px;
-        padding: 16px;
-        min-height: 340px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 14px;
+        padding: 14px;
+        min-height: 325px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 16px rgba(26, 29, 70, 0.04);
+        box-shadow: 0 1px 2px rgba(26, 29, 70, 0.03);
     }
     div[data-testid="stImage"] img {
-        max-height: 315px;
+        max-height: 300px;
         width: 100%;
         object-fit: contain;
-        border-radius: 8px;
+        border-radius: 6px;
+    }
+    .img-caption {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 6px;
+        margin-bottom: 12px;
+        line-height: 1.45;
     }
 
     /* Clean Expanders & DataFrames */
     div[data-testid="stExpander"] {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
         border-radius: 12px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stExpander"] {
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
     }
     div[data-testid="stDataFrame"] {
-        background: #FFFFFF;
-        border: 1px solid #E5DDD5;
-        border-radius: 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
         overflow: hidden;
     }
     </style>
@@ -425,7 +471,7 @@ st.markdown(
 )
 
 # =============================================================================
-# Cohesive Palette & Helpers (#F4F0EB · #D5B0B0 · #3B3B5E · #1A1D46)
+# Constants, Palette & Helpers
 # =============================================================================
 BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
@@ -441,24 +487,23 @@ DAY_NAMES = {1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun
 
 P = {
     "cream": "#F4F0EB",
-    "sand": "#DFD6CC",
+    "sand": "#ECE5DD",
     "rose": "#D5B0B0",
-    "rose_deep": "#B37A7A",
+    "rose_deep": "#A87373",
     "slate": "#3B3B5E",
     "navy": "#1A1D46",
-    "muted": "#8E8B9E",
+    "muted": "#67657C",
 }
 
-# Custom Editorial Colorscales strictly harmonized to the 4-color palette
 SCALE_NAVY_ROSE = [[0.0, "#EAE3DA"], [0.40, "#D5B0B0"], [0.75, "#3B3B5E"], [1.0, "#1A1D46"]]
-SCALE_ROSE_NAVY = [[0.0, "#1A1D46"], [0.45, "#3B3B5E"], [0.78, "#D5B0B0"], [1.0, "#B37A7A"]]
+SCALE_ROSE_NAVY = [[0.0, "#1A1D46"], [0.45, "#3B3B5E"], [0.78, "#D5B0B0"], [1.0, "#A87373"]]
 SCALE_SOFT_NAVY = [[0.0, "#E4DDD5"], [0.50, "#6E6E91"], [1.0, "#1A1D46"]]
 SCALE_SOFT_ROSE = [[0.0, "#F4EAE8"], [0.50, "#D5B0B0"], [1.0, "#9E6363"]]
 SCALE_CM = [[0.0, "#F4F0EB"], [0.35, "#D5B0B0"], [0.72, "#3B3B5E"], [1.0, "#1A1D46"]]
 
 
 @st.cache_data
-def load_data():
+def load_data() -> dict[str, pd.DataFrame]:
     return {
         "time_month": pd.read_csv(DATA_DIR / "time_month.csv"),
         "time_weekday": pd.read_csv(DATA_DIR / "time_weekday.csv"),
@@ -472,12 +517,36 @@ def load_data():
     }
 
 
-def kpi_card(label: str, value: str, sub: str, accent: str = P["navy"]):
+def fmt_compact(n: int) -> str:
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.2f}M"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K"
+    return f"{n:,}"
+
+
+def page_header(kicker: str, title: str, subtitle: str, badge: str | None = None):
+    badge_html = f'<div class="page-badge">{badge}</div>' if badge else ""
+    st.markdown(
+        f"""
+        <div class="page-hdr">
+            <div>
+                <div class="page-kicker">{kicker}</div>
+                <div class="page-title">{title}</div>
+                <div class="page-sub">{subtitle}</div>
+            </div>
+            {badge_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def kpi_card(label: str, value: str, sub: str, dot_color: str = P["navy"]):
     st.markdown(
         f"""
         <div class="kpi-card">
-            <div class="kpi-bar" style="background: {accent};"></div>
-            <div class="kpi-label">{label}</div>
+            <div class="kpi-label"><span class="kpi-dot" style="background:{dot_color};"></span>{label}</div>
             <div class="kpi-value">{value}</div>
             <div class="kpi-sub">{sub}</div>
         </div>
@@ -486,15 +555,15 @@ def kpi_card(label: str, value: str, sub: str, accent: str = P["navy"]):
     )
 
 
-def style_fig(fig: go.Figure, height: int = 400, title: str | None = None, bottom_legend: bool = True):
+def style_fig(fig: go.Figure, height: int = 395, title: str | None = None, bottom_legend: bool = True):
     fig.update_layout(
         template="plotly_white",
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         dragmode=False,
-        font=dict(family="DM Sans, sans-serif", color="#3B3B5E", size=12.5),
+        font=dict(family="DM Sans, sans-serif", color="#3B3B5E", size=12),
         height=height,
-        margin=dict(l=28, r=32, t=58 if title else 28, b=66 if bottom_legend else 38),
+        margin=dict(l=24, r=28, t=54 if title else 24, b=62 if bottom_legend else 34),
         hoverlabel=dict(bgcolor="#1A1D46", bordercolor="#D5B0B0", font=dict(color="#F4F0EB", size=12)),
         legend=dict(
             title_text="",
@@ -503,14 +572,14 @@ def style_fig(fig: go.Figure, height: int = 400, title: str | None = None, botto
             y=-0.18,
             xanchor="center",
             x=0.5,
-            font=dict(size=12, color="#3B3B5E"),
+            font=dict(size=11.5, color="#3B3B5E"),
         ),
     )
     if title:
         fig.update_layout(
             title=dict(
                 text=title,
-                font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color="#1A1D46"),
+                font=dict(family="Plus Jakarta Sans, sans-serif", size=14.5, color="#1A1D46"),
                 x=0.02,
                 y=0.95,
             )
@@ -544,150 +613,100 @@ total_diverted = total_sched - total_elig - total_canc
 oct_unmatched = int(data["time_month"].loc[data["time_month"]["MONTH"] == 10, "flights"].iloc[0])
 
 # =============================================================================
-# Calm Sidebar
+# Sidebar Navigation (Grouped SaaS Nav + Compact Scope & Collapsible Roster)
 # =============================================================================
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "Overview"
+
+NAV_GROUPS = [
+    ("ANALYTICS", ["Overview", "Time Patterns", "Airlines & Airports"]),
+    ("MODELING & VIVA", ["Classification", "Regression", "Summary & Viva"]),
+]
+
 with st.sidebar:
     st.markdown(
         """
         <div class="sb-brand">
-            <div class="sb-eyebrow">Apache Spark · Big Data</div>
-            <div class="sb-title">Airline Delays 2015</div>
+            <div class="sb-eyebrow">Apache Spark · BTS 2015</div>
+            <div class="sb-title">Airline Delays</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="sb-lbl">Dataset Summary</div>', unsafe_allow_html=True)
+    for group_label, items in NAV_GROUPS:
+        st.markdown(f'<div class="sb-group-lbl">{group_label}</div>', unsafe_allow_html=True)
+        for item in items:
+            is_active = st.session_state.active_page == item
+            if st.button(
+                item,
+                key=f"nav_{item}",
+                type="primary" if is_active else "secondary",
+                width="stretch",
+            ):
+                st.session_state.active_page = item
+                st.rerun()
+
+    st.markdown('<div class="sb-divider"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-group-lbl">Study Scope</div>', unsafe_allow_html=True)
     st.markdown(
         f"""
-        <div class="sb-card">
-            <div class="sb-row"><span class="sb-k">Raw Size</span><span class="sb-v">592.4 MB</span></div>
-            <div class="sb-row"><span class="sb-k">Scheduled</span><span class="sb-v">{total_sched:,}</span></div>
-            <div class="sb-row"><span class="sb-k">ML Eligible</span><span class="sb-v">{total_elig:,}</span></div>
-            <div class="sb-row"><span class="sb-k">Train (Jan–Sep)</span><span class="sb-v">4,299,046</span></div>
-            <div class="sb-row"><span class="sb-k">Test (Oct–Dec)</span><span class="sb-v">1,414,962</span></div>
-            <div class="sb-row"><span class="sb-k">Features</span><span class="sb-v">670 dims</span></div>
+        <div class="sb-scope-card">
+            <div class="sb-scope-row"><span class="sb-scope-k">Dataset</span><span class="sb-scope-v">592.4 MB · 2015</span></div>
+            <div class="sb-scope-row"><span class="sb-scope-k">Scheduled</span><span class="sb-scope-v">{total_sched:,}</span></div>
+            <div class="sb-scope-row"><span class="sb-scope-k">ML Base</span><span class="sb-scope-v">{total_elig:,}</span></div>
+            <div class="sb-scope-row"><span class="sb-scope-k">Split</span><span class="sb-scope-v">Jan–Sep / Oct–Dec</span></div>
+            <div class="sb-scope-row"><span class="sb-scope-k">Features</span><span class="sb-scope-v">670 dims · 4 models</span></div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="sb-lbl">7-Member Team</div>', unsafe_allow_html=True)
-    roster = [
-        ("M1", "Data Foundation"),
-        ("M2", "RDD Time Patterns"),
-        ("M3", "Advanced RDD & SQL"),
-        ("M4", "ML Base & Logistic"),
-        ("M5", "Classification Tree"),
-        ("M6", "Pipeline & Linear"),
-        ("M7", "Regression Tree"),
-    ]
-    st.markdown(
-        '<div class="sb-card">'
-        + "".join(
-            f'<div class="roster-item"><span class="roster-tag">{m}</span><span>{r}</span></div>'
-            for m, r in roster
+    with st.expander("Team Roster (M1–M7)", expanded=False):
+        roster = [
+            ("M1", "Data Foundation"),
+            ("M2", "RDD Time Patterns"),
+            ("M3", "Advanced RDD & SQL"),
+            ("M4", "ML Base & Logistic"),
+            ("M5", "Classification Tree"),
+            ("M6", "Pipeline & Linear"),
+            ("M7", "Regression Tree"),
+        ]
+        st.markdown(
+            "".join(
+                f'<div class="roster-item"><span class="roster-tag">{m}</span><span>{r}</span></div>'
+                for m, r in roster
+            ),
+            unsafe_allow_html=True,
         )
-        + "</div>",
-        unsafe_allow_html=True,
+
+active_page = st.session_state.active_page
+
+# =============================================================================
+# PAGE 1: OVERVIEW (M1)
+# =============================================================================
+if active_page == "Overview":
+    page_header(
+        "Analytics · Member 1 Foundation",
+        "2015 U.S. Flight Delays & Cancellations",
+        "End-to-end PySpark study across 5.82M flights, reconciled RDD/SQL tables, and chronological ML.",
+        "PySpark 4.0 · 9 Spark CSVs · M2–M3 12/12 Match",
     )
 
-# =============================================================================
-# Clean Editorial Hero Banner
-# =============================================================================
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-kicker">U.S. DOT / BTS 2015 · Distributed Analytics &amp; Machine Learning</div>
-        <div class="hero-title">2015 U.S. Flight Delays &amp; Cancellations</div>
-        <div class="hero-sub">
-            An end-to-end PySpark study of 5.82 million flights — combining RDD &amp; SQL analytics,
-            leakage-free chronological modeling, and a full audit of the October airport-code shift.
-        </div>
-        <div class="hero-meta">
-            <span class="meta-chip">PySpark 4.0 · 9 Aggregated CSVs</span>
-            <span class="meta-chip">M2 ↔ M3: 12/12 Exact Match</span>
-            <span class="meta-chip">October Shift Audited (486,165 rows)</span>
-            <span class="meta-chip">4 ML Models · Zero Leakage</span>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-# =============================================================================
-# 6 Spacious Navigation Tabs
-# =============================================================================
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "Overview",
-    "Time Patterns",
-    "Airlines & Airports",
-    "Classification",
-    "Regression",
-    "Summary & Viva",
-])
-
-# =============================================================================
-# TAB 1: OVERVIEW (M1)
-# =============================================================================
-with tab1:
     k1, k2, k3, k4 = st.columns(4, gap="medium")
     with k1:
-        kpi_card("Scheduled Flights", f"{total_sched:,}", "592.4 MB · 0 duplicates", P["navy"])
+        kpi_card("Scheduled Flights", f"{total_sched:,}", "592.4 MB CSV · 0 duplicates", P["navy"])
     with k2:
         kpi_card("Eligible Arrivals", f"{total_elig:,}", f"{total_elig / total_sched:.2%} of scheduled", P["slate"])
     with k3:
-        kpi_card("Delayed (>= 15m)", f"{total_late:,}", f"{total_late / total_elig:.2%} of eligible", P["rose_deep"])
+        kpi_card("Delayed (>= 15 min)", f"{total_late:,}", f"{total_late / total_elig:.2%} of eligible", P["rose_deep"])
     with k4:
         kpi_card("Cancelled Flights", f"{total_canc:,}", f"{total_canc / total_sched:.2%} · 54.3% Weather", P["rose"])
 
-    st.markdown('<div class="sec-title">Distributed Pipeline Architecture</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sec-desc">Member 1 publishes clean Parquet once; analytics and ML teams consume the same verified contract downstream.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-title">Data Flow & Chronological Split</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-desc">Population waterfall from raw BTS records to the leakage-free Jan–Sep Train / Oct–Dec Test split.</div>', unsafe_allow_html=True)
 
-    # Airy 2x2 Grid — plenty of width so text never feels cramped!
-    r1a, r1b = st.columns(2, gap="medium")
-    with r1a:
-        st.markdown(
-            """<div class="stage-card">
-            <span class="stage-badge" style="background:#EAE6F0;color:#1A1D46;">MEMBER 1 · FOUNDATION</span>
-            <h4>Schema Enforcement &amp; Broadcast Joins</h4>
-            <p>Ingested 5.82M raw flights with an explicit 31-column schema, 3 broadcast LEFT joins (airlines, origin, destination), validated HHMM clocks, and deterministic SHA-256 <code>FLIGHT_ID</code>.</p>
-            </div>""",
-            unsafe_allow_html=True,
-        )
-    with r1b:
-        st.markdown(
-            """<div class="stage-card">
-            <span class="stage-badge" style="background:#F7ECEC;color:#1A1D46;">MEMBERS 2 &amp; 3 · ANALYTICS</span>
-            <h4>RDD Aggregations &amp; Spark SQL</h4>
-            <p>Built monthly, weekday, and hourly profiles with RDD <code>reduceByKey</code>, benchmarked against <code>groupByKey</code> (8.17× speedup), and ranked carriers &amp; airports via SQL Window functions.</p>
-            </div>""",
-            unsafe_allow_html=True,
-        )
-
-    r2a, r2b = st.columns(2, gap="medium")
-    with r2a:
-        st.markdown(
-            """<div class="stage-card">
-            <span class="stage-badge" style="background:#EFECE8;color:#3B3B5E;">MEMBERS 4 &amp; 6 · SHARED ML PREP</span>
-            <h4>Chronological Split &amp; 670-Dim Pipeline</h4>
-            <p>Filtered 5.71M eligible arrivals, constructed both targets, split strictly by time (Jan–Sep Train vs. Oct–Dec Test), and fitted a train-only Spark ML feature pipeline.</p>
-            </div>""",
-            unsafe_allow_html=True,
-        )
-    with r2b:
-        st.markdown(
-            """<div class="stage-card">
-            <span class="stage-badge" style="background:#E6E7F2;color:#1A1D46;">MEMBERS 4–7 · MODELING</span>
-            <h4>4 Models Evaluated on Identical Test IDs</h4>
-            <p>Trained Logistic Regression, Decision Tree Classifier, Linear Regression, and Decision Tree Regressor — evaluating Overall, October, and Nov–Dec separately.</p>
-            </div>""",
-            unsafe_allow_html=True,
-        )
-
-    st.markdown('<div class="sec-title">Data Flow &amp; Chronological Split</div>', unsafe_allow_html=True)
     col_fun, col_split = st.columns([1.15, 1], gap="medium")
-
     with col_fun:
         fun_vals = [total_sched, total_sched - total_canc, total_elig, 4299046, 1414962, total_late]
         fun_txt = [f"{v / 1e6:.2f}M ({v / total_sched:.1%})" for v in fun_vals]
@@ -705,12 +724,14 @@ with tab1:
                 text=fun_txt,
                 textinfo="text",
                 textposition="auto",
-                textfont=dict(family="JetBrains Mono, monospace", size=11.5),
-                marker=dict(color=["#1A1D46", "#2A2C56", "#3B3B5E", "#656384", "#B37A7A", "#D5B0B0"]),
+                textfont=dict(family="JetBrains Mono, monospace", size=11),
+                hovertemplate="<b>%{y}</b><br>Flights: %{x:,}<br>Share of Scheduled: %{percentInitial:.2%}<extra></extra>",
+                marker=dict(color=["#1A1D46", "#2A2C56", "#3B3B5E", "#656384", "#A87373", "#D5B0B0"]),
                 connector=dict(line=dict(color="#E5DDD5", width=1.2)),
             )
         )
-        style_fig(fig_fun, height=400, title="Flight Population Funnel", bottom_legend=False)
+        style_fig(fig_fun, height=390, title="Flight Population Funnel", bottom_legend=False)
+        fig_fun.update_layout(margin=dict(l=24, r=32))
         st.plotly_chart(fig_fun, width="stretch", config=PLOT_CFG)
 
     with col_split:
@@ -724,13 +745,62 @@ with tab1:
             x="Period",
             y="Flights",
             color="Period",
-            text=split_df.apply(lambda r: f"{r['Flights']:,}<br>Late: {r['Delay']}<br>UNK: {r['UNKNOWN']}", axis=1),
+            text=split_df.apply(lambda r: f"{fmt_compact(r['Flights'])}<br>Late {r['Delay']}<br>UNK {r['UNKNOWN']}", axis=1),
+            custom_data=["Delay", "UNKNOWN"],
             color_discrete_sequence=[P["navy"], P["rose_deep"], P["slate"]],
         )
-        fig_sp.update_traces(textposition="outside", textfont=dict(family="JetBrains Mono, monospace", size=11, color="#1A1D46"))
-        fig_sp.update_layout(showlegend=False, yaxis_range=[0, 5550000], xaxis_title="")
-        style_fig(fig_sp, height=400, title="Chronological Split & October Shift", bottom_legend=False)
+        fig_sp.update_traces(
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"),
+            hovertemplate="<b>%{x}</b><br>Eligible Flights: %{y:,}<br>Late Rate: %{customdata[0]}<br>UNKNOWN Airports: %{customdata[1]}<extra></extra>",
+        )
+        fig_sp.update_layout(showlegend=False, yaxis_range=[0, 5600000], xaxis_title="", yaxis_title="Eligible Flights")
+        style_fig(fig_sp, height=390, title="Chronological Split & October Shift", bottom_legend=False)
         st.plotly_chart(fig_sp, width="stretch", config=PLOT_CFG)
+
+    st.markdown('<div class="sec-title">Distributed Pipeline Architecture</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-desc">Single source of truth: Member 1 publishes enriched Parquet once; downstream analytics and ML consume it without re-cleaning.</div>', unsafe_allow_html=True)
+
+    r1a, r1b = st.columns(2, gap="medium")
+    with r1a:
+        st.markdown(
+            """<div class="stage-card">
+            <span class="stage-badge">MEMBER 1 · FOUNDATION</span>
+            <h4>Schema Enforcement & Broadcast Joins</h4>
+            <p>Ingested 5.82M raw flights with an explicit 31-column schema, 3 broadcast <code>LEFT</code> joins (airlines, origin, destination), validated <code>HHMM</code> clocks, and deterministic SHA-256 <code>FLIGHT_ID</code>.</p>
+            </div>""",
+            unsafe_allow_html=True,
+        )
+    with r1b:
+        st.markdown(
+            """<div class="stage-card">
+            <span class="stage-badge stage-badge-rose">MEMBERS 2 & 3 · ANALYTICS</span>
+            <h4>RDD Aggregations & Spark SQL</h4>
+            <p>Built monthly, weekday, and hourly profiles with RDD <code>reduceByKey</code>, benchmarked against <code>groupByKey</code> (8.17× speedup), and ranked carriers & airports via SQL Window functions.</p>
+            </div>""",
+            unsafe_allow_html=True,
+        )
+
+    r2a, r2b = st.columns(2, gap="medium")
+    with r2a:
+        st.markdown(
+            """<div class="stage-card">
+            <span class="stage-badge">MEMBERS 4 & 6 · SHARED ML PREP</span>
+            <h4>Chronological Split & 670-Dim Pipeline</h4>
+            <p>Filtered 5.71M eligible arrivals, built both targets (<code>label_class</code>, <code>delay_minutes</code>), split strictly by time (Jan–Sep vs. Oct–Dec), and fitted a train-only Spark ML feature pipeline.</p>
+            </div>""",
+            unsafe_allow_html=True,
+        )
+    with r2b:
+        st.markdown(
+            """<div class="stage-card">
+            <span class="stage-badge stage-badge-rose">MEMBERS 4–7 · MODELING</span>
+            <h4>4 Models Evaluated on Identical Test IDs</h4>
+            <p>Trained Logistic Regression, Decision Tree Classifier, Linear Regression, and Decision Tree Regressor — evaluating Overall, October, and Nov–Dec subgroups separately.</p>
+            </div>""",
+            unsafe_allow_html=True,
+        )
 
     c_dq1, c_dq2 = st.columns(2, gap="medium")
     with c_dq1:
@@ -739,7 +809,7 @@ with tab1:
             <div class="note-box note-rose">
             <b>October Airport Code Shift ({oct_unmatched:,} Scheduled / 482,878 Eligible)</b><br><br>
             In October 2015, BTS recorded 5-digit numeric airport IDs instead of 3-letter IATA codes.<br>
-            • <b>M1:</b> Preserved every row using <code>LEFT</code> joins and flagged <code>ORIGIN_MATCHED = False</code>.<br>
+            • <b>M1:</b> Preserved every row via <code>LEFT</code> joins and flagged <code>ORIGIN_MATCHED = False</code>.<br>
             • <b>M3:</b> Named airport rankings cover <b>11/12 months</b> (October explicitly excluded).<br>
             • <b>M4–M7:</b> Mapped unmatched codes to <code>"UNKNOWN"</code> and scored Oct vs. Nov–Dec separately.
             </div>
@@ -750,9 +820,9 @@ with tab1:
         st.markdown(
             f"""
             <div class="note-box">
-            <b>Data Hygiene &amp; Anti-Leakage Contract</b><br><br>
+            <b>Data Hygiene & Anti-Leakage Contract</b><br><br>
             • <b>Missing Targets ({total_canc + total_diverted:,}):</b> Never filled with <code>0</code> (0 = on-time, null = unknown).<br>
-            • <b>Signed Delays:</b> Negative arrival delays preserved for analytics; regression clips at <code>max(0, delay)</code>.<br>
+            • <b>Signed Delays:</b> Negative arrival delays preserved for analytics; regression uses <code>max(0, delay)</code>.<br>
             • <b>Clock Parsing:</b> Local <code>HHMM</code> validated to hours <code>0–23</code> (<code>2400 → 0</code>).<br>
             • <b>Zero Leakage:</b> Strictly pre-departure features enter all ML pipelines.
             </div>
@@ -761,9 +831,16 @@ with tab1:
         )
 
 # =============================================================================
-# TAB 2: TIME PATTERNS (M2)
+# PAGE 2: TIME PATTERNS (M2)
 # =============================================================================
-with tab2:
+elif active_page == "Time Patterns":
+    page_header(
+        "Analytics · Member 2 (PySpark RDD)",
+        "Temporal Delay & Cancellation Patterns",
+        "Monthly seasonality, intraday delay propagation, and day-of-week dynamics computed via RDD reduceByKey.",
+        "12 Months · 24 Hours · 7 Weekdays",
+    )
+
     tm = data["time_month"].copy()
     tm["Month"] = tm["MONTH"].map(MONTH_NAMES)
     tm["delay_rate_pct"] = tm["delay_rate"] * 100
@@ -794,19 +871,19 @@ with tab2:
     with t4:
         kpi_card("Quietest Morning", f"{int(calm_h['sched_dep_hour']):02d}:00 ({calm_h['delay_rate_pct']:.1f}%)", "3.6× lower than 20:00 peak", P["rose"])
 
-    st.markdown('<div class="sec-title">Monthly, Intraday &amp; Weekly Delay Trends</div>', unsafe_allow_html=True)
-    ctrl_l, ctrl_r = st.columns([2, 1], gap="medium")
+    st.markdown('<div class="sec-title">Monthly, Intraday & Weekly Trends</div>', unsafe_allow_html=True)
+    ctrl_l, ctrl_r = st.columns([2.2, 1], gap="medium")
     metric_choice = ctrl_l.radio(
-        "Active Temporal Metric:",
+        "Active Metric:",
         ["Arrival Delay Rate (%)", "Average Signed Delay (min)", "Cancellation Rate (%)"],
         horizontal=True,
     )
     hide_night = ctrl_r.checkbox("Hide overnight hours (00:00–04:00)", value=True)
 
-    m_col, m_short, m_label, m_color, m_fill = {
-        "Arrival Delay Rate (%)": ("delay_rate_pct", "Delay Rate (%)", "Arrival Delay Rate (%)", P["navy"], "rgba(26, 29, 70, 0.10)"),
-        "Average Signed Delay (min)": ("avg_delay", "Avg Delay (min)", "Average Signed Delay (min)", P["slate"], "rgba(59, 59, 94, 0.12)"),
-        "Cancellation Rate (%)": ("cancel_rate_pct", "Cancel Rate (%)", "Cancellation Rate (%)", P["rose_deep"], "rgba(179, 122, 122, 0.16)"),
+    m_col, m_short, m_unit, m_label, m_color, m_fill = {
+        "Arrival Delay Rate (%)": ("delay_rate_pct", "Delay Rate", "%", "Arrival Delay Rate (%)", P["navy"], "rgba(26, 29, 70, 0.08)"),
+        "Average Signed Delay (min)": ("avg_delay", "Avg Delay", " min", "Average Signed Delay (min)", P["slate"], "rgba(59, 59, 94, 0.10)"),
+        "Cancellation Rate (%)": ("cancel_rate_pct", "Cancel Rate", "%", "Cancellation Rate (%)", P["rose_deep"], "rgba(168, 115, 115, 0.14)"),
     }[metric_choice]
 
     fig_combo = make_subplots(specs=[[{"secondary_y": True}]])
@@ -816,9 +893,9 @@ with tab2:
             y=tm["flights"],
             name="Scheduled Flights",
             marker_color="rgba(213, 176, 176, 0.48)",
-            marker_line_color="rgba(179, 122, 122, 0.45)",
+            marker_line_color="rgba(168, 115, 115, 0.40)",
             marker_line_width=1,
-            hovertemplate="<b>%{x}</b><br>Scheduled: %{y:,}<extra></extra>",
+            hovertemplate="<b>%{x} 2015</b><br>Scheduled Flights: %{y:,}<extra></extra>",
         ),
         secondary_y=False,
     )
@@ -830,14 +907,14 @@ with tab2:
             mode="lines+markers+text",
             text=[f"{v:.1f}" for v in tm[m_col]],
             textposition="top center",
-            textfont=dict(family="JetBrains Mono, monospace", size=11, color="#1A1D46"),
-            line=dict(color=m_color, width=3),
-            marker=dict(size=8, color=m_color, line=dict(width=2, color="#FFFFFF")),
-            hovertemplate=f"<b>%{{x}}</b><br>{m_short}: %{{y:.2f}}<extra></extra>",
+            textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"),
+            line=dict(color=m_color, width=2.8),
+            marker=dict(size=7.5, color=m_color, line=dict(width=2, color="#FFFFFF")),
+            hovertemplate=f"<b>%{{x}} 2015</b><br>{m_short}: %{{y:.2f}}{m_unit}<extra></extra>",
         ),
         secondary_y=True,
     )
-    style_fig(fig_combo, height=400, title=f"Monthly Flight Volume vs. {m_short}", bottom_legend=True)
+    style_fig(fig_combo, height=395, title=f"Monthly Volume vs. {m_label}", bottom_legend=True)
     fig_combo.update_yaxes(title_text="Scheduled Flights", secondary_y=False, showgrid=False)
     y_cfg = {
         "delay_rate_pct": ([0, 30], 5),
@@ -857,16 +934,20 @@ with tab2:
                 y=th_view[m_col],
                 mode="lines+markers",
                 fill="tozeroy",
-                line=dict(color=m_color, width=3, shape="spline"),
+                line=dict(color=m_color, width=2.8, shape="spline"),
                 fillcolor=m_fill,
-                marker=dict(size=7, color=m_color, line=dict(width=1.5, color="#FFFFFF")),
+                marker=dict(size=6.5, color=m_color, line=dict(width=1.5, color="#FFFFFF")),
                 customdata=th_view[["eligible", "late", "cancelled"]],
-                hovertemplate="<b>Hour %{x:02d}:00</b><br>"
-                              f"{m_short}: %{{y:.2f}}<br>"
-                              "Eligible: %{customdata[0]:,}<br>Late: %{customdata[1]:,}<extra></extra>",
+                hovertemplate=(
+                    "<b>Hour %{x:02d}:00</b><br>"
+                    f"{m_short}: %{{y:.2f}}{m_unit}<br>"
+                    "Eligible: %{customdata[0]:,}<br>"
+                    "Delayed >=15m: %{customdata[1]:,}<br>"
+                    "Cancelled: %{customdata[2]:,}<extra></extra>"
+                ),
             )
         )
-        style_fig(fig_hr, height=370, title=f"Intraday Delay Propagation — {m_short}", bottom_legend=False)
+        style_fig(fig_hr, height=365, title=f"Intraday Propagation — {m_label}", bottom_legend=False)
         fig_hr.update_xaxes(title_text="Scheduled Departure Hour (Local)", dtick=1)
         fig_hr.update_yaxes(title_text=m_label)
         st.plotly_chart(fig_hr, width="stretch", config=PLOT_CFG)
@@ -879,29 +960,50 @@ with tab2:
             text=tw[m_col].map(lambda v: f"{v:.1f}"),
             color=m_col,
             color_continuous_scale=SCALE_NAVY_ROSE,
-            hover_data={"flights": ":,", "eligible": ":,", "late": ":,"},
+            custom_data=["flights", "eligible", "late"],
         )
-        fig_wd.update_traces(textposition="outside", textfont=dict(family="JetBrains Mono, monospace", size=11, color="#1A1D46"))
+        fig_wd.update_traces(
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"),
+            hovertemplate=(
+                "<b>%{x}</b><br>"
+                f"{m_short}: %{{y:.2f}}{m_unit}<br>"
+                "Scheduled: %{customdata[0]:,}<br>"
+                "Eligible: %{customdata[1]:,}<br>"
+                "Delayed >=15m: %{customdata[2]:,}<extra></extra>"
+            ),
+        )
         fig_wd.update_layout(
             coloraxis_showscale=False,
             xaxis_title="",
             yaxis_title=m_label,
-            yaxis_range=[min(0, float(tw[m_col].min()) * 1.2), float(tw[m_col].max()) * 1.20],
+            yaxis_range=[min(0, float(tw[m_col].min()) * 1.2), float(tw[m_col].max()) * 1.22],
         )
-        style_fig(fig_wd, height=370, title=f"Day of Week — {m_short}", bottom_legend=False)
+        style_fig(fig_wd, height=365, title=f"Day of Week — {m_label}", bottom_legend=False)
         st.plotly_chart(fig_wd, width="stretch", config=PLOT_CFG)
 
-    with st.expander("View Monthly RDD Summary Table (time_month.csv)"):
-        st.dataframe(
-            tm[["MONTH", "Month", "flights", "eligible", "late", "cancelled", "delay_rate", "cancel_rate", "avg_delay"]],
-            width="stretch",
-            hide_index=True,
+    with st.expander("Monthly RDD Table (time_month.csv)"):
+        tm_disp = tm[["MONTH", "Month", "flights", "eligible", "late", "cancelled", "delay_rate", "cancel_rate", "avg_delay"]].copy()
+        st.dataframe(tm_disp, width="stretch", hide_index=True)
+        st.download_button(
+            "Download CSV",
+            data=tm_disp.to_csv(index=False).encode("utf-8"),
+            file_name="time_month_summary.csv",
+            mime="text/csv",
         )
 
 # =============================================================================
-# TAB 3: AIRLINES & AIRPORTS (M3)
+# PAGE 3: AIRLINES & AIRPORTS (M3)
 # =============================================================================
-with tab3:
+elif active_page == "Airlines & Airports":
+    page_header(
+        "Analytics · Member 3 (Advanced RDD & Spark SQL)",
+        "Carriers, Origin Airports & Delay Drivers",
+        "SQL Window rankings, RDD shuffle benchmarks, IATA airport explorer (11/12 months), and root-cause shares.",
+        "14 Carriers · 224 Qualified Airports · 8.17× Speedup",
+    )
+
     al = data["airline"].copy()
     al["delay_rate_pct"] = al["delay_rate"] * 100
     al["cancel_rate_pct"] = al["cancel_rate"] * 100
@@ -914,15 +1016,15 @@ with tab3:
 
     m1_k, m2_k, m3_k, m4_k = st.columns(4, gap="medium")
     with m1_k:
-        kpi_card("RDD Speedup", "8.17× faster", "reduceByKey vs groupByKey", P["navy"])
+        kpi_card("RDD Speedup", "8.17× faster", "reduceByKey vs. groupByKey", P["navy"])
     with m2_k:
         kpi_card("Cached Speedup", "6.57× faster", "MEMORY_AND_DISK cached", P["slate"])
     with m3_k:
-        kpi_card("M2 ↔ M3 Check", "12 / 12 Exact", "Zero count discrepancy", P["rose_deep"])
+        kpi_card("M2–M3 Cross-Check", "12 / 12 Exact", "Zero count discrepancy", P["rose_deep"])
     with m4_k:
         kpi_card("Qualified Airports", "224 / 322", ">= 1,000 eligible · 11/12 mos", P["rose"])
 
-    st.markdown('<div class="sec-title">1. Airline Reliability Quadrant &amp; Ranking</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-title">1. Airline Reliability Quadrant & Ranking</div>', unsafe_allow_html=True)
     al_sort_by = st.radio(
         "Rank carriers by:",
         ["delay_rate_pct", "avg_delay", "cancel_rate_pct"],
@@ -934,7 +1036,7 @@ with tab3:
         }[k],
     )
 
-    c_al1, c_al2 = st.columns([1.08, 1], gap="medium")
+    c_al1, c_al2 = st.columns([1.06, 1], gap="medium")
     with c_al1:
         fig_quad = go.Figure(
             go.Scatter(
@@ -943,34 +1045,28 @@ with tab3:
                 mode="markers",
                 text=al["AIRLINE"],
                 marker=dict(
-                    size=(al["cancelled"] / al["cancelled"].max()) * 24 + 10,
+                    size=(al["cancelled"] / al["cancelled"].max()) * 23 + 10,
                     color=al["avg_delay"],
                     colorscale=SCALE_ROSE_NAVY,
-                    colorbar=dict(title="Avg Delay (m)", thickness=11, len=0.72, tickfont=dict(size=10.5)),
+                    colorbar=dict(title="Avg Delay (m)", thickness=10, len=0.72, tickfont=dict(size=10)),
                     line=dict(width=1.4, color="#FFFFFF"),
                 ),
                 customdata=al[["AIRLINE_NAME", "delay_rate_pct", "cancel_rate_pct", "avg_delay", "cancelled"]],
-                hovertemplate="<b>%{customdata[0]} (%{text})</b><br>"
-                              "Eligible: %{x:,}<br>Delay Rate: %{customdata[1]:.2f}%<br>"
-                              "Cancel Rate: %{customdata[2]:.2f}%<br>Avg Delay: %{customdata[3]:.2f} min<br>"
-                              "Cancelled: %{customdata[4]:,}<extra></extra>",
+                hovertemplate=(
+                    "<b>%{customdata[0]} (%{text})</b><br>"
+                    "Eligible Arrivals: %{x:,}<br>"
+                    "Delay Rate: %{customdata[1]:.2f}%<br>"
+                    "Cancel Rate: %{customdata[2]:.2f}%<br>"
+                    "Avg Delay: %{customdata[3]:.2f} min<br>"
+                    "Cancelled: %{customdata[4]:,}<extra></extra>"
+                ),
             )
         )
         offsets = {
-            "NK": (22, -10),
-            "F9": (24, 0),
-            "B6": (-26, -22),
-            "MQ": (6, -30),
-            "UA": (14, -32),
-            "EV": (44, -14),
-            "OO": (-22, 26),
-            "AA": (26, 18),
-            "VX": (-22, -18),
-            "US": (0, 24),
-            "WN": (0, -30),
-            "DL": (0, -20),
-            "AS": (24, 0),
-            "HA": (22, 10),
+            "NK": (22, -10), "F9": (24, 0), "B6": (-26, -22), "MQ": (6, -30),
+            "UA": (14, -32), "EV": (44, -14), "OO": (-22, 26), "AA": (26, 18),
+            "VX": (-22, -18), "US": (0, 24), "WN": (0, -30), "DL": (0, -20),
+            "AS": (24, 0), "HA": (22, 10),
         }
         for _, row in al.iterrows():
             ax, ay = offsets.get(row["AIRLINE"], (0, -18))
@@ -984,10 +1080,10 @@ with tab3:
                 arrowcolor="rgba(59, 59, 94, 0.35)",
                 ax=ax,
                 ay=ay,
-                font=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"),
+                font=dict(family="JetBrains Mono, monospace", size=10, color="#1A1D46"),
             )
         mean_y = float(al["delay_rate_pct"].mean())
-        fig_quad.add_hline(y=mean_y, line_dash="dot", line_color="#B37A7A")
+        fig_quad.add_hline(y=mean_y, line_dash="dot", line_color="#A87373")
         fig_quad.add_annotation(
             x=950000,
             y=mean_y,
@@ -996,14 +1092,15 @@ with tab3:
             yshift=-14,
             font=dict(family="JetBrains Mono, monospace", size=10, color="#A87373"),
         )
-        style_fig(fig_quad, height=455, title="Volume vs. Delay Rate (Bubble = Cancellations)", bottom_legend=False)
-        fig_quad.update_xaxes(title_text="Eligible Arrivals (Volume)", range=[-70000, 1420000])
+        style_fig(fig_quad, height=455, title="Volume vs. Delay Rate (Size = Cancellations)", bottom_legend=False)
+        fig_quad.update_xaxes(title_text="Eligible Arrivals", range=[-70000, 1440000])
         fig_quad.update_yaxes(title_text="Arrival Delay Rate (%)", range=[8, 33])
         st.plotly_chart(fig_quad, width="stretch", config=PLOT_CFG)
 
     with c_al2:
         al_s = al.sort_values(al_sort_by, ascending=True)
         suffix = "%" if "pct" in al_sort_by else "m"
+        unit_full = "%" if "pct" in al_sort_by else " min"
         x_hi = float(al_s[al_sort_by].max()) * 1.38
         x_lo = min(0, float(al_s[al_sort_by].min()) * 1.3)
         fig_alb = px.bar(
@@ -1014,12 +1111,23 @@ with tab3:
             text=al_s[al_sort_by].map(lambda v: f"{v:.1f}{suffix}"),
             color=al_sort_by,
             color_continuous_scale=SCALE_NAVY_ROSE,
-            hover_data={"eligible": ":,", "late": ":,", "cancelled": ":,"},
+            custom_data=["eligible", "late", "cancelled"],
         )
-        fig_alb.update_traces(textposition="outside", cliponaxis=False, textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"))
+        fig_alb.update_traces(
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(family="JetBrains Mono, monospace", size=10, color="#1A1D46"),
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                f"Metric: %{{x:.2f}}{unit_full}<br>"
+                "Eligible: %{customdata[0]:,}<br>"
+                "Delayed >=15m: %{customdata[1]:,}<br>"
+                "Cancelled: %{customdata[2]:,}<extra></extra>"
+            ),
+        )
         fig_alb.update_layout(coloraxis_showscale=False, yaxis_title="", xaxis_title="", xaxis_range=[x_lo, x_hi])
         style_fig(fig_alb, height=455, title="Ranked Carriers (SQL Window Ranking)", bottom_legend=False)
-        fig_alb.update_layout(margin=dict(r=48))
+        fig_alb.update_layout(margin=dict(l=20, r=48))
         st.plotly_chart(fig_alb, width="stretch", config=PLOT_CFG)
 
     st.markdown('<div class="sec-title">2. Origin Airport Explorer (Matched IATA · 11/12 Months)</div>', unsafe_allow_html=True)
@@ -1038,31 +1146,59 @@ with tab3:
     ap_top = ap_f.sort_values("delay_rate_pct", ascending=asc).head(top_n)
     ap_plot = ap_top.sort_values("delay_rate_pct", ascending=not asc)
 
-    fig_ap = px.bar(
-        ap_plot,
-        x="delay_rate_pct",
-        y="airport_label",
-        orientation="h",
-        text=ap_plot.apply(lambda r: f"{r['delay_rate_pct']:.1f}% (n={int(r['eligible']):,})", axis=1),
-        color="delay_rate_pct",
-        color_continuous_scale=SCALE_SOFT_ROSE if not asc else SCALE_SOFT_NAVY,
-        hover_data={"ORIGIN_NAME": True, "eligible": ":,", "avg_delay": ":.2f", "cancel_rate_pct": ":.2f"},
-    )
-    fig_ap.update_traces(textposition="outside", cliponaxis=False, textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"))
-    fig_ap.update_layout(
-        coloraxis_showscale=False,
-        xaxis_title="Arrival Delay Rate (%)",
-        yaxis_title="",
-        xaxis_range=[0, max(38, float(ap_plot["delay_rate_pct"].max()) * 1.44)] if len(ap_plot) else [0, 38],
-    )
-    style_fig(
-        fig_ap,
-        height=460,
-        title=f"Top {len(ap_plot)} Origin Airports ({ap_dir} · {len(ap_f)} matching)",
-        bottom_legend=False,
-    )
-    fig_ap.update_layout(margin=dict(r=62))
-    st.plotly_chart(fig_ap, width="stretch", config=PLOT_CFG)
+    if len(ap_plot) == 0:
+        st.info("No airports match the current filter criteria. Lower the minimum eligible arrivals or select All States.")
+    else:
+        fig_ap = px.bar(
+            ap_plot,
+            x="delay_rate_pct",
+            y="airport_label",
+            orientation="h",
+            text=ap_plot.apply(lambda r: f"{r['delay_rate_pct']:.1f}% (n={int(r['eligible']):,})", axis=1),
+            color="delay_rate_pct",
+            color_continuous_scale=SCALE_SOFT_ROSE if not asc else SCALE_SOFT_NAVY,
+            custom_data=["ORIGIN_NAME", "eligible", "avg_delay", "cancel_rate_pct"],
+        )
+        fig_ap.update_traces(
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(family="JetBrains Mono, monospace", size=10, color="#1A1D46"),
+            hovertemplate=(
+                "<b>%{y}</b><br>%{customdata[0]}<br>"
+                "Delay Rate: %{x:.2f}%<br>"
+                "Eligible: %{customdata[1]:,}<br>"
+                "Avg Delay: %{customdata[2]:.2f} min<br>"
+                "Cancel Rate: %{customdata[3]:.2f}%<extra></extra>"
+            ),
+        )
+        fig_ap.update_layout(
+            coloraxis_showscale=False,
+            xaxis_title="Arrival Delay Rate (%)",
+            yaxis_title="",
+            xaxis_range=[0, max(38, float(ap_plot["delay_rate_pct"].max()) * 1.46)],
+        )
+        style_fig(
+            fig_ap,
+            height=max(340, min(520, 120 + len(ap_plot) * 23)),
+            title=f"Top {len(ap_plot)} Origin Airports ({ap_dir} · {len(ap_f)} matching)",
+            bottom_legend=False,
+        )
+        fig_ap.update_layout(margin=dict(l=20, r=66))
+        st.plotly_chart(fig_ap, width="stretch", config=PLOT_CFG)
+
+        with st.expander(f"Filtered Airport Table ({len(ap_f)} matching airports)"):
+            ap_cols = ["ORIGIN_AIRPORT", "ORIGIN_NAME", "ORIGIN_CITY", "ORIGIN_STATE", "eligible", "delay_rate_pct", "cancel_rate_pct", "avg_delay"]
+            ap_tbl = ap_f[ap_cols].sort_values("delay_rate_pct", ascending=asc).copy()
+            ap_tbl.columns = ["IATA", "Airport", "City", "State", "Eligible", "Delay (%)", "Cancel (%)", "Avg Delay (m)"]
+            for c_r in ["Delay (%)", "Cancel (%)", "Avg Delay (m)"]:
+                ap_tbl[c_r] = ap_tbl[c_r].round(2)
+            st.dataframe(ap_tbl, width="stretch", hide_index=True)
+            st.download_button(
+                "Download Filtered Airports CSV",
+                data=ap_tbl.to_csv(index=False).encode("utf-8"),
+                file_name="filtered_airports.csv",
+                mime="text/csv",
+            )
 
     st.markdown('<div class="sec-title">3. Cancellations vs. Delay Causes</div>', unsafe_allow_html=True)
     cc1, cc2 = st.columns(2, gap="medium")
@@ -1078,15 +1214,16 @@ with tab3:
         )
         fig_cn.update_traces(
             textinfo="percent",
-            textfont=dict(family="JetBrains Mono, monospace", size=12, color="#FFFFFF"),
-            marker=dict(line=dict(color="#FFFFFF", width=2.5)),
+            textfont=dict(family="JetBrains Mono, monospace", size=11.5, color="#FFFFFF"),
+            marker=dict(line=dict(color="#FFFFFF", width=2)),
+            hovertemplate="<b>%{label}</b><br>Cancelled: %{value:,}<br>Share: %{percent}<extra></extra>",
         )
         fig_cn.add_annotation(
             text=f"<b>{total_canc:,}</b><br><span style='font-size:11px;color:#67657C'>Cancelled</span>",
             showarrow=False,
-            font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color="#1A1D46"),
+            font=dict(family="Plus Jakarta Sans, sans-serif", size=14.5, color="#1A1D46"),
         )
-        style_fig(fig_cn, height=380, title="Cancellation Reasons (Unknown = 0)", bottom_legend=True)
+        style_fig(fig_cn, height=375, title="Cancellation Reasons (Unknown = 0)", bottom_legend=True)
         st.plotly_chart(fig_cn, width="stretch", config=PLOT_CFG)
 
     with cc2:
@@ -1102,12 +1239,22 @@ with tab3:
             text=cs_s.apply(lambda r: f"{r['share_pct']:.1f}% ({r['total_cause_minutes'] / 1e6:.1f}M m)", axis=1),
             color="share_pct",
             color_continuous_scale=SCALE_SOFT_NAVY,
-            hover_data={"total_cause_minutes": ":,", "positive_minute_flights": ":,"},
+            custom_data=["total_cause_minutes", "positive_minute_flights"],
         )
-        fig_cs.update_traces(textposition="outside", cliponaxis=False, textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"))
-        fig_cs.update_layout(coloraxis_showscale=False, xaxis_title="Share of Delay Minutes (%)", yaxis_title="", xaxis_range=[0, 70])
-        style_fig(fig_cs, height=380, title="Delay Cause Share (1.06M Late Flights)", bottom_legend=False)
-        fig_cs.update_layout(margin=dict(r=54))
+        fig_cs.update_traces(
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(family="JetBrains Mono, monospace", size=10, color="#1A1D46"),
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "Share of Delay Minutes: %{x:.2f}%<br>"
+                "Total Cause Minutes: %{customdata[0]:,.0f} min<br>"
+                "Affected Flights: %{customdata[1]:,}<extra></extra>"
+            ),
+        )
+        fig_cs.update_layout(coloraxis_showscale=False, xaxis_title="Share of Delay Minutes (%)", yaxis_title="", xaxis_range=[0, 72])
+        style_fig(fig_cs, height=375, title="Delay Cause Share (1.06M Late Flights)", bottom_legend=False)
+        fig_cs.update_layout(margin=dict(l=20, r=58))
         st.plotly_chart(fig_cs, width="stretch", config=PLOT_CFG)
 
     st.markdown(
@@ -1121,9 +1268,16 @@ with tab3:
     )
 
 # =============================================================================
-# TAB 4: CLASSIFICATION (M4 & M5)
+# PAGE 4: CLASSIFICATION (M4 & M5)
 # =============================================================================
-with tab4:
+elif active_page == "Classification":
+    page_header(
+        "Modeling · Members 4 & 5 (PySpark ML)",
+        "Arrival Delay Classification (>= 15 min)",
+        "Logistic Regression vs. Decision Tree evaluated on 1.41M chronological future flights with subgroup audits.",
+        "670 Sparse Features · Best ROC-AUC 0.5992",
+    )
+
     cls = data["cls"].copy()
 
     ctrl_c1, ctrl_c2, ctrl_c3 = st.columns([1.15, 1.15, 1.15], gap="medium")
@@ -1173,43 +1327,63 @@ with tab4:
             category_orders={"subgroup": ["Overall", "October", "Nov-Dec"]},
             color_discrete_sequence=[P["navy"], P["rose_deep"]],
         )
-        fig_auc.update_traces(textfont=dict(family="JetBrains Mono, monospace", size=11))
+        fig_auc.update_traces(
+            textfont=dict(family="JetBrains Mono, monospace", size=10.5),
+            hovertemplate="<b>%{fullData.name} · %{x}</b><br>ROC-AUC: %{y:.4f}<extra></extra>",
+        )
         fig_auc.add_hline(
             y=0.5,
             line_dash="dash",
             line_color="#A87373",
             annotation_text=" Random (0.50) ",
             annotation_position="bottom right",
-            annotation_bgcolor="rgba(255, 255, 255, 0.92)",
-            annotation_font=dict(family="JetBrains Mono, monospace", size=10.5, color="#A87373"),
+            annotation_bgcolor="rgba(255, 255, 255, 0.94)",
+            annotation_font=dict(family="JetBrains Mono, monospace", size=10, color="#A87373"),
         )
         fig_auc.update_layout(yaxis_range=[0.45, 0.66], yaxis_title="ROC-AUC Score", xaxis_title="")
-        style_fig(fig_auc, height=400, title="ROC-AUC: Overall vs. October & Nov–Dec", bottom_legend=True)
+        style_fig(fig_auc, height=390, title="ROC-AUC: Overall vs. October & Nov–Dec", bottom_legend=True)
         st.plotly_chart(fig_auc, width="stretch", config=PLOT_CFG)
 
     with cl2:
         if show_weighted:
             tn, fp, fn, tp = 1029243, 158297, 182151, 45271
+            cm_n = tn + fp + fn + tp
             cm_title = "Confusion Matrix — Weighted Tree"
         else:
             rm = sub_cls[sub_cls["model"] == pick_m].iloc[0]
             tn, fp, fn, tp = int(rm["TN"]), int(rm["FP"]), int(rm["FN"]), int(rm["TP"])
+            cm_n = tn + fp + fn + tp
             cm_title = f"Confusion Matrix — {pick_m} ({subgroup_cls})"
 
         z = [[tn, fp], [fn, tp]]
+        cell_labels = [["TN", "FP"], ["FN", "TP"]]
+        # Compact display prevents 7-digit overflow on medium screens; exact count in hover tooltip
+        cell_text = [
+            [
+                f"<b>{fmt_compact(val)}</b><br><span style='font-size:10px'>{lbl} · {val / cm_n:.1%}</span>"
+                for val, lbl in zip(row_v, row_l)
+            ]
+            for row_v, row_l in zip(z, cell_labels)
+        ]
+        custom_exact = [
+            [f"{lbl}: {val:,} flights ({val / cm_n:.2%})" for val, lbl in zip(row_v, row_l)]
+            for row_v, row_l in zip(z, cell_labels)
+        ]
         fig_cm = go.Figure(
             data=go.Heatmap(
                 z=z,
                 x=["Pred 0 (On-Time)", "Pred 1 (Late)"],
                 y=["Actual 0 (On-Time)", "Actual 1 (Late)"],
-                text=[[f"{v:,}" for v in row] for row in z],
-                texttemplate="<b>%{text}</b>",
-                textfont=dict(family="JetBrains Mono, monospace", size=14),
+                text=cell_text,
+                customdata=custom_exact,
+                texttemplate="%{text}",
+                textfont=dict(family="JetBrains Mono, monospace", size=12.5),
+                hovertemplate="<b>%{y} · %{x}</b><br>%{customdata}<extra></extra>",
                 colorscale=SCALE_CM,
                 showscale=False,
             )
         )
-        style_fig(fig_cm, height=400, title=cm_title, bottom_legend=False)
+        style_fig(fig_cm, height=390, title=cm_title, bottom_legend=False)
         st.plotly_chart(fig_cm, width="stretch", config=PLOT_CFG)
 
     disp_cls = sub_cls[["model", "N", "TP", "TN", "FP", "FN", "accuracy", "precision", "recall", "F1", "roc_auc", "pr_auc"]].copy()
@@ -1218,7 +1392,7 @@ with tab4:
         disp_cls[col_f] = disp_cls[col_f].round(4)
     st.dataframe(disp_cls, width="stretch", hide_index=True)
 
-    st.markdown('<div class="sec-title">Feature Importance &amp; Key Classification Findings</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-title">Feature Importance & Classification Takeaways</div>', unsafe_allow_html=True)
     fi_col, txt_col = st.columns([1.12, 1], gap="medium")
     with fi_col:
         fi_df = pd.DataFrame([
@@ -1237,32 +1411,44 @@ with tab4:
             color="Importance (%)",
             color_continuous_scale=SCALE_SOFT_NAVY,
         )
-        fig_fi.update_traces(textposition="outside", cliponaxis=False, textfont=dict(family="JetBrains Mono, monospace", size=11, color="#1A1D46"))
+        fig_fi.update_traces(
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"),
+            hovertemplate="<b>%{y}</b><br>Split Importance: %{x:.4f}%<extra></extra>",
+        )
         fig_fi.update_layout(coloraxis_showscale=False, yaxis_title="", xaxis_title="Split Importance (%)", xaxis_range=[0, 126])
-        style_fig(fig_fi, height=365, title="Top Decision Tree Features (M5 Spark Split)", bottom_legend=False)
-        fig_fi.update_layout(margin=dict(r=48))
+        style_fig(fig_fi, height=355, title="Top Decision Tree Features (M5 Spark Split)", bottom_legend=False)
+        fig_fi.update_layout(margin=dict(l=20, r=50))
         st.plotly_chart(fig_fi, width="stretch", config=PLOT_CFG)
 
     with txt_col:
         st.markdown(
             """
-            <div class="note-box note-rose" style="min-height: 382px; margin-top: 0;">
-            <b>Key Classification Takeaways (M4 &amp; M5)</b><br><br>
+            <div class="note-box note-rose" style="min-height: 355px; margin-top: 0;">
+            <b>Key Classification Takeaways (M4 & M5)</b><br><br>
             <b>1. Accuracy Paradox (83.93% Acc, 0.00 F1):</b><br>
             With 80.5% on-time flights in Train at threshold <code>0.5</code>, both default models predict <code>0</code> for all flights — matching the Majority Baseline.<br><br>
             <b>2. Ranking Signal Exists:</b><br>
-            <code>ROC-AUC</code> shows Logistic Regression (<code>0.599</code>) outperforms Decision Tree (<code>0.575</code>) and random chance (<code>0.500</code>).<br><br>
+            <code>ROC-AUC</code> shows Logistic Regression (<code>0.5992</code>) outperforms Decision Tree (<code>0.5746</code>) and random chance (<code>0.500</code>).<br><br>
             <b>3. Departure Hour Dominates (95.7%):</b><br>
-            Flip the <b>Weighted Tree toggle</b> above to see True Positives jump from <code>0 → 45,271</code>.
+            Toggle <b>M5 Class-Weighted Tree</b> above to see True Positives jump from <code>0 → 45,271</code>.
             </div>
             """,
             unsafe_allow_html=True,
         )
 
 # =============================================================================
-# TAB 5: REGRESSION (M6 & M7)
+# PAGE 5: REGRESSION (M6 & M7)
 # =============================================================================
-with tab5:
+elif active_page == "Regression":
+    page_header(
+        "Modeling · Members 6 & 7 (PySpark ML)",
+        "Arrival Delay Duration Regression (minutes)",
+        "Linear Regression vs. Decision Tree Regressor benchmarked against the constant train-mean baseline (12.60 min).",
+        "Best MAE 14.61m · Best RMSE 34.75m",
+    )
+
     reg = data["reg"].copy()
     sub_map = {"Overall": "overall", "October": "october", "Nov-Dec": "nov_dec"}
     sub_reg_lbl = st.radio("Test Subgroup:", list(sub_map.keys()), horizontal=True, key="reg_sub")
@@ -1278,11 +1464,11 @@ with tab5:
     with r2:
         kpi_card("Best RMSE (Linear)", f"{lin_r['RMSE']:.2f} min", f"R² = {lin_r['R2']:.4f}", P["slate"])
     with r3:
-        kpi_card("Train-Mean Baseline", f"{base_r['MAE']:.2f} MAE", "Constant 12.60 min from train", P["muted"])
+        kpi_card("Train-Mean Baseline", f"{base_r['MAE']:.2f} min", "Constant 12.60m train mean", P["muted"])
     with r4:
         kpi_card("Clipped Linear Preds", f"{int(lin_r['clipped_count']):,}", "Raw < 0 clipped at 0 · Tree: 0", P["rose_deep"])
 
-    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
     rg1, rg2 = st.columns(2, gap="medium")
     with rg1:
         fig_mae = px.bar(
@@ -1295,9 +1481,12 @@ with tab5:
             category_orders={"subgroup": ["overall", "october", "nov_dec"]},
             color_discrete_sequence=[P["navy"], P["slate"], P["rose"]],
         )
-        fig_mae.update_traces(textfont=dict(family="JetBrains Mono, monospace", size=11))
+        fig_mae.update_traces(
+            textfont=dict(family="JetBrains Mono, monospace", size=10.5),
+            hovertemplate="<b>%{fullData.name} · %{x}</b><br>MAE: %{y:.3f} min<extra></extra>",
+        )
         fig_mae.update_layout(yaxis_title="MAE (minutes · lower is better)", xaxis_title="")
-        style_fig(fig_mae, height=385, title="MAE Comparison by Subgroup", bottom_legend=True)
+        style_fig(fig_mae, height=375, title="MAE Comparison by Subgroup", bottom_legend=True)
         st.plotly_chart(fig_mae, width="stretch", config=PLOT_CFG)
 
     with rg2:
@@ -1311,23 +1500,41 @@ with tab5:
             category_orders={"subgroup": ["overall", "october", "nov_dec"]},
             color_discrete_sequence=[P["navy"], P["slate"], P["rose"]],
         )
-        fig_rmse.update_traces(textfont=dict(family="JetBrains Mono, monospace", size=11))
+        fig_rmse.update_traces(
+            textfont=dict(family="JetBrains Mono, monospace", size=10.5),
+            hovertemplate="<b>%{fullData.name} · %{x}</b><br>RMSE: %{y:.3f} min<extra></extra>",
+        )
         fig_rmse.update_layout(yaxis_title="RMSE (minutes · lower is better)", xaxis_title="")
-        style_fig(fig_rmse, height=385, title="RMSE Comparison by Subgroup", bottom_legend=True)
+        style_fig(fig_rmse, height=375, title="RMSE Comparison by Subgroup", bottom_legend=True)
         st.plotly_chart(fig_rmse, width="stretch", config=PLOT_CFG)
 
-    st.dataframe(sub_reg, width="stretch", hide_index=True)
+    disp_reg = sub_reg.copy()
+    for c_f in ["MAE", "RMSE", "R2"]:
+        if c_f in disp_reg.columns:
+            disp_reg[c_f] = disp_reg[c_f].round(4)
+    st.dataframe(disp_reg, width="stretch", hide_index=True)
 
     sc_img = ASSETS_DIR / "scatter_actual_vs_predicted.png"
     er_img = ASSETS_DIR / "error_distribution.png"
     if sc_img.exists() and er_img.exists():
-        st.markdown('<div class="sec-title">Original PySpark Diagnostic Plots (Member 7)</div>', unsafe_allow_html=True)
-        st.markdown('<div class="sec-desc">Deterministic sample scatter (left) and Spark-aggregated error distribution across all 1.41M test flights (right).</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sec-title">Original PySpark Diagnostic Exports (Member 7)</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="sec-desc">Static Matplotlib figures exported directly from Member 7\'s PySpark evaluation notebook over the 1.41M test set (preserved in original diagnostic colors).</div>',
+            unsafe_allow_html=True,
+        )
         v1, v2 = st.columns(2, gap="medium")
         with v1:
             st.image(str(sc_img), width="stretch")
+            st.markdown(
+                '<div class="img-caption"><b>Actual vs. Predicted (Deterministic Sample):</b> Original PySpark Matplotlib export comparing Linear Regression and Decision Tree predictions against the y = x reference line.</div>',
+                unsafe_allow_html=True,
+            )
         with v2:
             st.image(str(er_img), width="stretch")
+            st.markdown(
+                '<div class="img-caption"><b>Error Distribution (All 1.41M Test Flights):</b> Original PySpark Matplotlib export showing Spark-aggregated residuals (predicted minus actual minutes, clipped at ±150 min).</div>',
+                unsafe_allow_html=True,
+            )
 
     st.markdown(
         """
@@ -1342,24 +1549,31 @@ with tab5:
     )
 
 # =============================================================================
-# TAB 6: SUMMARY & VIVA Q&A
+# PAGE 6: SUMMARY & VIVA
 # =============================================================================
-with tab6:
+elif active_page == "Summary & Viva":
+    page_header(
+        "Executive Wrap-Up · Defense Reference",
+        "Key Takeaways & Viva Q&A",
+        "Core technical conclusions across all 7 members and concise answers to anticipated defense questions.",
+        "Historical Analysis · Zero Leakage",
+    )
+
     st.markdown('<div class="sec-title">3 Core Project Takeaways</div>', unsafe_allow_html=True)
     e1, e2, e3 = st.columns(3, gap="medium")
     with e1:
         st.markdown(
-            """<div class="stage-card" style="min-height: 210px;">
-            <span class="stage-badge" style="background:#EAE6F0;color:#1A1D46;">01 · SCALE &amp; INTEGRITY</span>
+            """<div class="stage-card">
+            <span class="stage-badge">01 · SCALE & INTEGRITY</span>
             <h4>Zero Silent Data Loss</h4>
-            <p>Processed all <b>5,819,079</b> flights (592.4 MB) in PySpark without Pandas conversion. Three broadcast LEFT joins preserved all <b>486,165</b> October numeric-ID flights transparently.</p>
+            <p>Processed all <b>5,819,079</b> flights (592.4 MB) in PySpark without Pandas conversion. Three broadcast <code>LEFT</code> joins preserved all <b>486,165</b> October numeric-ID flights transparently.</p>
             </div>""",
             unsafe_allow_html=True,
         )
     with e2:
         st.markdown(
-            """<div class="stage-card" style="min-height: 210px;">
-            <span class="stage-badge" style="background:#F7ECEC;color:#1A1D46;">02 · ANALYTICS</span>
+            """<div class="stage-card">
+            <span class="stage-badge stage-badge-rose">02 · ANALYTICS</span>
             <h4>Propagation Drives Delays</h4>
             <p>Delays surge <b>3.6×</b> from 05:00 AM (7.27%) to 20:00 PM (26.32%). Late Aircraft + Airline operations cause <b>72%</b> of delay minutes, while Weather drives <b>54.3%</b> of cancellations.</p>
             </div>""",
@@ -1367,15 +1581,17 @@ with tab6:
         )
     with e3:
         st.markdown(
-            """<div class="stage-card" style="min-height: 210px;">
-            <span class="stage-badge" style="background:#EFECE8;color:#3B3B5E;">03 · ML HONESTY</span>
+            """<div class="stage-card">
+            <span class="stage-badge">03 · ML HONESTY</span>
             <h4>Limits of Pre-Departure ML</h4>
-            <p>Under strict chronological testing with zero leakage, schedules alone yield modest ranking signal (ROC-AUC 0.599) and R² ≈ 0 — proving real-time weather/turnaround data is essential.</p>
+            <p>Under strict chronological testing with zero leakage, schedules alone yield modest ranking signal (<code>ROC-AUC 0.5992</code>) and <code>R² ≈ 0</code> — proving live weather/turnaround feeds are essential.</p>
             </div>""",
             unsafe_allow_html=True,
         )
 
     st.markdown('<div class="sec-title">Defense / Viva Quick Reference</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-desc">Select any question below to review the concise, evidence-backed explanation.</div>', unsafe_allow_html=True)
+
     qas = [
         (
             "Why did Member 1 use 3 LEFT joins instead of INNER joins?",
@@ -1395,7 +1611,7 @@ with tab6:
         ),
         (
             "Why did Logistic Regression & Decision Tree get 83.93% Accuracy with 0.00 F1 at threshold 0.5?",
-            "Because 80.55% of training flights are on-time and pre-departure schedule features alone rarely yield P(late) >= 0.5 under starter regularization. This demonstrates the Accuracy Paradox. Logistic Regression still achieved 0.599 ROC-AUC, and M5's class-weighted Decision Tree raised True Positives from 0 to 45,271 (19.9% Recall).",
+            "Because 80.55% of training flights are on-time and pre-departure schedule features alone rarely yield P(late) >= 0.5 under starter regularization. This demonstrates the Accuracy Paradox. Logistic Regression still achieved 0.5992 ROC-AUC, and M5's class-weighted Decision Tree raised True Positives from 0 to 45,271 (19.9% Recall).",
         ),
         (
             "Why is R² near zero / slightly negative in Regression (and why did we clip at 0)?",
