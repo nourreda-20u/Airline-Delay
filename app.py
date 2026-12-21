@@ -516,7 +516,7 @@ SCALE_CM = [[0.0, "#F4F0EB"], [0.35, "#D5B0B0"], [0.72, "#3B3B5E"], [1.0, "#1A1D
 
 
 @st.cache_data
-def load_data() -> dict[str, pd.DataFrame]:
+def load_data(cache_key: tuple[float, ...]) -> dict[str, pd.DataFrame]:
     return {
         "time_month": pd.read_csv(DATA_DIR / "time_month.csv"),
         "time_weekday": pd.read_csv(DATA_DIR / "time_weekday.csv"),
@@ -528,6 +528,15 @@ def load_data() -> dict[str, pd.DataFrame]:
         "cls": pd.read_csv(DATA_DIR / "classification_metrics.csv"),
         "reg": pd.read_csv(DATA_DIR / "regression_metrics.csv"),
     }
+
+
+def _data_mtime_key() -> tuple[float, ...]:
+    names = [
+        "time_month.csv", "time_weekday.csv", "time_hour.csv",
+        "airline_summary.csv", "airport_summary.csv", "cancellation_summary.csv",
+        "cause_minutes.csv", "classification_metrics.csv", "regression_metrics.csv",
+    ]
+    return tuple((DATA_DIR / n).stat().st_mtime for n in names)
 
 
 def fmt_compact(n: int) -> str:
@@ -616,7 +625,7 @@ def style_fig(fig: go.Figure, height: int = 395, title: str | None = None, botto
     return fig
 
 
-data = load_data()
+data = load_data(_data_mtime_key())
 
 total_sched = int(data["time_month"]["flights"].sum())
 total_elig = int(data["time_month"]["eligible"].sum())
@@ -1293,11 +1302,11 @@ elif active_page == "Classification":
 
     cls = data["cls"].copy()
 
-    ctrl_c1, ctrl_c2, ctrl_c3 = st.columns([1.1, 1.25, 1.05], gap="medium")
+    ctrl_c1, ctrl_c2, ctrl_c3 = st.columns([1.15, 1.0, 1.1], gap="medium")
     subgroup_cls = ctrl_c1.radio("Test Subgroup:", ["Overall", "October", "Nov-Dec"], horizontal=True, key="cls_sub")
     cls_chart_view = ctrl_c2.radio(
         "Comparison Chart:",
-        ["Metrics (Acc / Prec / Rec / F1)", "ROC-AUC by Subgroup"],
+        ["Metrics", "ROC-AUC"],
         horizontal=True,
         key="cls_chart_view",
     )
@@ -1348,7 +1357,7 @@ elif active_page == "Classification":
 
     cl1, cl2 = st.columns([1.12, 1], gap="medium")
     with cl1:
-        if cls_chart_view == "ROC-AUC by Subgroup":
+        if cls_chart_view == "ROC-AUC":
             auc_df = cls[cls["model"] != "Baseline"].copy()
             fig_left = px.bar(
                 auc_df,
@@ -1394,17 +1403,23 @@ elif active_page == "Classification":
                 y="Score",
                 color="Metric",
                 barmode="group",
-                text=m_melt["Score"].map(lambda v: f"{v:.2f}"),
+                text=m_melt["Score"].map(lambda v: f"{v * 100:.0f}%" if v > 0 else "0%"),
                 category_orders={"model": ["Baseline", "Logistic Regression", "Decision Tree"]},
                 color_discrete_sequence=[P["navy"], P["slate"], P["rose_deep"], P["rose"]],
             )
             fig_left.update_traces(
                 textposition="outside",
                 cliponaxis=False,
-                textfont=dict(family="JetBrains Mono, monospace", size=9.5),
+                textfont=dict(family="JetBrains Mono, monospace", size=8.8),
                 hovertemplate="<b>%{x} · %{fullData.name}</b><br>Score: %{y:.4f}<extra></extra>",
             )
-            fig_left.update_layout(yaxis_range=[0, 1.04], yaxis_title="Score", xaxis_title="")
+            fig_left.update_layout(
+                bargap=0.22,
+                bargroupgap=0.12,
+                yaxis_range=[0, 1.04],
+                yaxis_title="Score",
+                xaxis_title="",
+            )
             style_fig(fig_left, height=390, title=f"Classification Metrics — {subgroup_cls}", bottom_legend=True)
         st.plotly_chart(fig_left, width="stretch", config=PLOT_CFG)
 
