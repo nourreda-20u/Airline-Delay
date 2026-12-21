@@ -1266,7 +1266,7 @@ elif active_page == "Airlines & Airports":
             ),
         )
         fig_cs.update_layout(coloraxis_showscale=False, xaxis_title="Share of Delay Minutes (%)", yaxis_title="", xaxis_range=[0, 72])
-        style_fig(fig_cs, height=375, title="Delay Cause Share (1.06M Late Flights)", bottom_legend=False)
+        style_fig(fig_cs, height=375, title="Delay Cause Share (1.06M Late)", bottom_legend=False)
         fig_cs.update_layout(margin=dict(l=20, r=58))
         st.plotly_chart(fig_cs, width="stretch", config=PLOT_CFG)
 
@@ -1354,7 +1354,7 @@ elif active_page == "Classification":
             annotation_font=dict(family="JetBrains Mono, monospace", size=10, color="#A87373"),
         )
         fig_auc.update_layout(yaxis_range=[0.45, 0.66], yaxis_title="ROC-AUC Score", xaxis_title="")
-        style_fig(fig_auc, height=390, title="ROC-AUC: Overall vs. October & Nov–Dec", bottom_legend=True)
+        style_fig(fig_auc, height=390, title="ROC-AUC by Test Subgroup", bottom_legend=True)
         st.plotly_chart(fig_auc, width="stretch", config=PLOT_CFG)
 
     with cl2:
@@ -1370,10 +1370,10 @@ elif active_page == "Classification":
 
         z = [[tn, fp], [fn, tp]]
         cell_labels = [["TN", "FP"], ["FN", "TP"]]
-        # Compact display prevents 7-digit overflow on medium screens; exact count in hover tooltip
+        # Compact display prevents 7-digit overflow even on narrow viewports; exact count in hover
         cell_text = [
             [
-                f"<b>{fmt_compact(val)}</b><br><span style='font-size:10px'>{lbl} · {val / cm_n:.1%}</span>"
+                f"<b>{fmt_compact(val)}</b><br><span style='font-size:9.5px'>{lbl} ({val / cm_n:.1%})</span>"
                 for val, lbl in zip(row_v, row_l)
             ]
             for row_v, row_l in zip(z, cell_labels)
@@ -1390,7 +1390,7 @@ elif active_page == "Classification":
                 text=cell_text,
                 customdata=custom_exact,
                 texttemplate="%{text}",
-                textfont=dict(family="JetBrains Mono, monospace", size=12.5),
+                textfont=dict(family="JetBrains Mono, monospace", size=11.5),
                 hovertemplate="<b>%{y} · %{x}</b><br>%{customdata}<extra></extra>",
                 colorscale=SCALE_CM,
                 showscale=False,
