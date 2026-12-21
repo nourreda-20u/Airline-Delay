@@ -746,14 +746,15 @@ if active_page == "Overview":
                 text=fun_txt,
                 textinfo="text",
                 textposition="auto",
-                textfont=dict(family="JetBrains Mono, monospace", size=11),
+                constraintext="none",
+                textfont=dict(family="JetBrains Mono, monospace", size=10.5),
                 hovertemplate="<b>%{y}</b><br>Flights: %{x:,}<br>Share of Scheduled: %{percentInitial:.2%}<extra></extra>",
                 marker=dict(color=["#1A1D46", "#2A2C56", "#3B3B5E", "#656384", "#A87373", "#D5B0B0"]),
                 connector=dict(line=dict(color="#E5DDD5", width=1.2)),
             )
         )
         style_fig(fig_fun, height=390, title="Flight Population Funnel", bottom_legend=False)
-        fig_fun.update_layout(margin=dict(l=24, r=32))
+        fig_fun.update_layout(margin=dict(l=20, r=78))
         st.plotly_chart(fig_fun, width="stretch", config=PLOT_CFG)
 
     with col_split:
@@ -799,7 +800,7 @@ if active_page == "Overview":
             """<div class="stage-card">
             <span class="stage-badge stage-badge-rose">MEMBERS 2 & 3 · ANALYTICS</span>
             <h4>RDD Aggregations & Spark SQL</h4>
-            <p>Built monthly, weekday, and hourly profiles with RDD <code>reduceByKey</code>, benchmarked against <code>groupByKey</code> (8.17× speedup), and ranked carriers & airports via SQL Window functions.</p>
+            <p>Built monthly, weekday, and hourly profiles with RDD <code>reduceByKey</code>, benchmarked against <code>groupByKey</code> (4.78× faster uncached), and ranked carriers &amp; airports via SQL Window functions.</p>
             </div>""",
             unsafe_allow_html=True,
         )
@@ -1002,7 +1003,7 @@ elif active_page == "Time Patterns":
             yaxis_title=m_label,
             yaxis_range=[min(0, float(tw[m_col].min()) * 1.2), float(tw[m_col].max()) * 1.22],
         )
-        style_fig(fig_wd, height=365, title=f"Day of Week — {m_label}", bottom_legend=False)
+        style_fig(fig_wd, height=365, title=f"Day of Week — {m_short}", bottom_legend=False)
         st.plotly_chart(fig_wd, width="stretch", config=PLOT_CFG)
 
     with st.expander("Monthly RDD Table (time_month.csv)"):
@@ -1023,7 +1024,7 @@ elif active_page == "Airlines & Airports":
         "Analytics · Member 3 (Advanced RDD & Spark SQL)",
         "Carriers, Origin Airports & Delay Drivers",
         "SQL Window rankings, RDD shuffle benchmarks, IATA airport explorer (11/12 months), and root-cause shares.",
-        "14 Carriers · 224 Qualified Airports · 8.17× Speedup",
+        "14 Carriers · 224 Qualified Airports · 4.78× Speedup",
     )
 
     al = data["airline"].copy()
@@ -1038,9 +1039,9 @@ elif active_page == "Airlines & Airports":
 
     m1_k, m2_k, m3_k, m4_k = st.columns(4, gap="medium")
     with m1_k:
-        kpi_card("RDD Speedup", "8.17× faster", "reduceByKey vs. groupByKey", P["navy"])
+        kpi_card("RDD Speedup", "4.78× faster", "0.594s vs 2.842s (uncached)", P["navy"])
     with m2_k:
-        kpi_card("Cached Speedup", "6.57× faster", "MEMORY_AND_DISK cached", P["slate"])
+        kpi_card("Cached Speedup", "1.70× faster", "7.146s vs 12.135s (cached)", P["slate"])
     with m3_k:
         kpi_card("M2–M3 Cross-Check", "12 / 12 Exact", "Zero count discrepancy", P["rose_deep"])
     with m4_k:
@@ -1427,7 +1428,8 @@ elif active_page == "Classification":
         rm = sub_cls[sub_cls["model"] == pick_m].iloc[0]
         tn, fp, fn, tp = int(rm["TN"]), int(rm["FP"]), int(rm["FN"]), int(rm["TP"])
         cm_n = tn + fp + fn + tp
-        cm_title = f"Confusion Matrix — {pick_m} ({subgroup_cls})"
+        short_m = "Logistic Reg." if pick_m == "Logistic Regression" else pick_m
+        cm_title = f"Confusion Matrix — {short_m} ({subgroup_cls})"
 
         z = [[tn, fp], [fn, tp]]
         cell_labels = [["TN", "FP"], ["FN", "TP"]]
@@ -1681,8 +1683,8 @@ elif active_page == "Summary & Viva":
             "Zero means a flight arrived exactly on time. The 105,071 missing ARRIVAL_DELAY rows are cancelled or diverted flights — filling them with 0 would fabricate on-time arrivals and corrupt both descriptive metrics and ML labels.",
         ),
         (
-            "Why did reduceByKey outperform groupByKey by 8.17× uncached / 6.57× cached?",
-            "Both are Wide transformations requiring a Shuffle, but reduceByKey performs map-side local combining inside each partition first (sending at most 14 airline tuples per partition), whereas groupByKey shuffles all 5.71M raw (airline, (delay, 1)) pairs across partitions.",
+            "Why did reduceByKey outperform groupByKey by 4.78× uncached / 1.70× cached?",
+            "Both are Wide transformations requiring a Shuffle, but reduceByKey performs map-side local combining inside each partition first (sending at most 14 airline tuples per partition), whereas groupByKey shuffles all 5.71M raw (airline, (delay, 1)) pairs across partitions (0.594s vs 2.842s uncached; 7.146s vs 12.135s cached in local[*] mode).",
         ),
         (
             "Why did we use handleInvalid='keep' in StringIndexer instead of 'skip'?",
