@@ -810,7 +810,7 @@ if active_page == "Overview":
             """<div class="stage-card">
             <span class="stage-badge stage-badge-rose">MEMBERS 4–7 · MODELING</span>
             <h4>4 Models Evaluated on Identical Test IDs</h4>
-            <p>Trained Logistic Regression, Decision Tree Classifier, Linear Regression, and Decision Tree Regressor — evaluating Overall, October, and Nov–Dec subgroups separately.</p>
+            <p>Trained class-weighted Logistic Regression &amp; Decision Tree Classifiers alongside Linear &amp; Tree Regressors — evaluating Overall, October, and Nov–Dec subgroups separately.</p>
             </div>""",
             unsafe_allow_html=True,
         )
@@ -1287,86 +1287,132 @@ elif active_page == "Classification":
     page_header(
         "Modeling · Members 4 & 5 (PySpark ML)",
         "Arrival Delay Classification (>= 15 min)",
-        "Logistic Regression vs. Decision Tree evaluated on 1.41M chronological future flights with subgroup audits.",
-        "670 Sparse Features · Best ROC-AUC 0.5992",
+        "Class-weighted Logistic Regression vs. Decision Tree (weightCol ≈ 4.14) evaluated on 1.41M chronological flights.",
+        "670 Sparse Features · Best F1 0.2822 · ROC-AUC 0.5987",
     )
 
     cls = data["cls"].copy()
 
-    ctrl_c1, ctrl_c2, ctrl_c3 = st.columns([1.15, 1.15, 1.15], gap="medium")
+    ctrl_c1, ctrl_c2, ctrl_c3 = st.columns([1.1, 1.25, 1.05], gap="medium")
     subgroup_cls = ctrl_c1.radio("Test Subgroup:", ["Overall", "October", "Nov-Dec"], horizontal=True, key="cls_sub")
-    show_weighted = ctrl_c2.toggle("M5 Class-Weighted Tree (weightCol)", value=False)
+    cls_chart_view = ctrl_c2.radio(
+        "Comparison Chart:",
+        ["Metrics (Acc / Prec / Rec / F1)", "ROC-AUC by Subgroup"],
+        horizontal=True,
+        key="cls_chart_view",
+    )
     pick_m = ctrl_c3.selectbox(
         "Confusion Matrix Model:",
         ["Logistic Regression", "Decision Tree", "Baseline"],
-        disabled=show_weighted,
     )
 
     sub_cls = cls[cls["subgroup"] == subgroup_cls].copy()
     n_sub = int(sub_cls["N"].iloc[0])
     pos_rate = float(sub_cls["positive_rate"].iloc[0])
-    lr_auc = float(sub_cls.loc[sub_cls["model"] == "Logistic Regression", "roc_auc"].iloc[0])
-    dt_auc = float(sub_cls.loc[sub_cls["model"] == "Decision Tree", "roc_auc"].iloc[0])
+    lr_row = sub_cls[sub_cls["model"] == "Logistic Regression"].iloc[0]
+    dt_row = sub_cls[sub_cls["model"] == "Decision Tree"].iloc[0]
+    best_f1_row = sub_cls.loc[sub_cls["F1"].idxmax()]
+    best_f1_short = "Logistic" if best_f1_row["model"] == "Logistic Regression" else best_f1_row["model"]
 
     c1, c2, c3, c4 = st.columns(4, gap="medium")
     with c1:
-        kpi_card(f"Test Set ({subgroup_cls})", f"{n_sub:,}", "Held-out future months", P["navy"])
+        kpi_card(f"Test Set ({subgroup_cls})", f"{n_sub:,}", f"Late {pos_rate:.2%} · Base Acc {1 - pos_rate:.2%}", P["navy"])
     with c2:
-        kpi_card("Actual Late Rate", f"{pos_rate:.2%}", f"Majority acc = {1 - pos_rate:.2%}", P["rose_deep"])
-    with c3:
-        kpi_card("Logistic ROC-AUC", f"{lr_auc:.4f}", "Best ranking score", P["slate"])
-    with c4:
-        kpi_card("Tree ROC-AUC", f"{dt_auc:.4f}", f"{dt_auc - lr_auc:+.4f} vs. Logistic", P["rose"])
-
-    if show_weighted:
-        st.markdown(
-            '<div class="weighted-banner"><b>M5 Class-Weighted Tree Active (Overall Test · weightCol = n0/n1):</b> '
-            'Accuracy <b>75.94%</b> · Precision <b>22.24%</b> · Recall <b>19.91%</b> (up from 0%) · F1 <b>0.210</b> · True Positives: <b>45,271</b></div>',
-            unsafe_allow_html=True,
+        kpi_card(
+            f"Best F1 ({best_f1_short})",
+            f"{best_f1_row['F1']:.4f}",
+            f"Recall {best_f1_row['recall']:.1%} · TP {int(best_f1_row['TP']):,}",
+            P["rose_deep"],
         )
-    else:
-        st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
+    with c3:
+        kpi_card(
+            "Logistic ROC-AUC",
+            f"{lr_row['roc_auc']:.4f}",
+            f"PR-AUC {lr_row['pr_auc']:.4f} · Acc {lr_row['accuracy']:.1%}",
+            P["slate"],
+        )
+    with c4:
+        kpi_card(
+            "Tree ROC-AUC",
+            f"{dt_row['roc_auc']:.4f}",
+            f"F1 {dt_row['F1']:.4f} · {dt_row['roc_auc'] - lr_row['roc_auc']:+.4f} vs. LR",
+            P["rose"],
+        )
+
+    st.markdown(
+        '<div class="weighted-banner"><b>Class-Imbalance Weighting Active (M4 &amp; M5 · weightCol = n0/n1 ≈ 4.14):</b> '
+        'Both Logistic Regression and Decision Tree are trained with inverse class weights on Jan–Sep (3,463,029 on-time vs. 836,017 late) '
+        'to overcome the 0% Recall majority baseline and actively detect delayed flights.</div>',
+        unsafe_allow_html=True,
+    )
 
     cl1, cl2 = st.columns([1.12, 1], gap="medium")
     with cl1:
-        auc_df = cls[cls["model"] != "Baseline"].copy()
-        fig_auc = px.bar(
-            auc_df,
-            x="subgroup",
-            y="roc_auc",
-            color="model",
-            barmode="group",
-            text_auto=".4f",
-            category_orders={"subgroup": ["Overall", "October", "Nov-Dec"]},
-            color_discrete_sequence=[P["navy"], P["rose_deep"]],
-        )
-        fig_auc.update_traces(
-            textfont=dict(family="JetBrains Mono, monospace", size=10.5),
-            hovertemplate="<b>%{fullData.name} · %{x}</b><br>ROC-AUC: %{y:.4f}<extra></extra>",
-        )
-        fig_auc.add_hline(
-            y=0.5,
-            line_dash="dash",
-            line_color="#A87373",
-            annotation_text=" Random (0.50) ",
-            annotation_position="bottom right",
-            annotation_bgcolor="rgba(255, 255, 255, 0.94)",
-            annotation_font=dict(family="JetBrains Mono, monospace", size=10, color="#A87373"),
-        )
-        fig_auc.update_layout(yaxis_range=[0.45, 0.66], yaxis_title="ROC-AUC Score", xaxis_title="")
-        style_fig(fig_auc, height=390, title="ROC-AUC by Test Subgroup", bottom_legend=True)
-        st.plotly_chart(fig_auc, width="stretch", config=PLOT_CFG)
+        if cls_chart_view == "ROC-AUC by Subgroup":
+            auc_df = cls[cls["model"] != "Baseline"].copy()
+            fig_left = px.bar(
+                auc_df,
+                x="subgroup",
+                y="roc_auc",
+                color="model",
+                barmode="group",
+                text_auto=".4f",
+                category_orders={"subgroup": ["Overall", "October", "Nov-Dec"]},
+                color_discrete_sequence=[P["navy"], P["rose_deep"]],
+            )
+            fig_left.update_traces(
+                textfont=dict(family="JetBrains Mono, monospace", size=10.5),
+                hovertemplate="<b>%{fullData.name} · %{x}</b><br>ROC-AUC: %{y:.4f}<extra></extra>",
+            )
+            fig_left.add_hline(
+                y=0.5,
+                line_dash="dash",
+                line_color="#A87373",
+                annotation_text=" Random (0.50) ",
+                annotation_position="bottom right",
+                annotation_bgcolor="rgba(255, 255, 255, 0.94)",
+                annotation_font=dict(family="JetBrains Mono, monospace", size=10, color="#A87373"),
+            )
+            fig_left.update_layout(yaxis_range=[0.45, 0.66], yaxis_title="ROC-AUC Score", xaxis_title="")
+            style_fig(fig_left, height=390, title="ROC-AUC by Test Subgroup (Weighted Models)", bottom_legend=True)
+        else:
+            m_melt = sub_cls.melt(
+                id_vars=["model"],
+                value_vars=["accuracy", "precision", "recall", "F1"],
+                var_name="Metric",
+                value_name="Score",
+            )
+            m_melt["Metric"] = m_melt["Metric"].map({
+                "accuracy": "Accuracy",
+                "precision": "Precision",
+                "recall": "Recall",
+                "F1": "F1 Score",
+            })
+            fig_left = px.bar(
+                m_melt,
+                x="model",
+                y="Score",
+                color="Metric",
+                barmode="group",
+                text=m_melt["Score"].map(lambda v: f"{v:.2f}"),
+                category_orders={"model": ["Baseline", "Logistic Regression", "Decision Tree"]},
+                color_discrete_sequence=[P["navy"], P["slate"], P["rose_deep"], P["rose"]],
+            )
+            fig_left.update_traces(
+                textposition="outside",
+                cliponaxis=False,
+                textfont=dict(family="JetBrains Mono, monospace", size=9.5),
+                hovertemplate="<b>%{x} · %{fullData.name}</b><br>Score: %{y:.4f}<extra></extra>",
+            )
+            fig_left.update_layout(yaxis_range=[0, 1.04], yaxis_title="Score", xaxis_title="")
+            style_fig(fig_left, height=390, title=f"Classification Metrics — {subgroup_cls}", bottom_legend=True)
+        st.plotly_chart(fig_left, width="stretch", config=PLOT_CFG)
 
     with cl2:
-        if show_weighted:
-            tn, fp, fn, tp = 1029243, 158297, 182151, 45271
-            cm_n = tn + fp + fn + tp
-            cm_title = "Confusion Matrix — Weighted Tree"
-        else:
-            rm = sub_cls[sub_cls["model"] == pick_m].iloc[0]
-            tn, fp, fn, tp = int(rm["TN"]), int(rm["FP"]), int(rm["FN"]), int(rm["TP"])
-            cm_n = tn + fp + fn + tp
-            cm_title = f"Confusion Matrix — {pick_m} ({subgroup_cls})"
+        rm = sub_cls[sub_cls["model"] == pick_m].iloc[0]
+        tn, fp, fn, tp = int(rm["TN"]), int(rm["FP"]), int(rm["FN"]), int(rm["TP"])
+        cm_n = tn + fp + fn + tp
+        cm_title = f"Confusion Matrix — {pick_m} ({subgroup_cls})"
 
         z = [[tn, fp], [fn, tp]]
         cell_labels = [["TN", "FP"], ["FN", "TP"]]
@@ -1409,11 +1455,16 @@ elif active_page == "Classification":
     fi_col, txt_col = st.columns([1.12, 1], gap="medium")
     with fi_col:
         fi_df = pd.DataFrame([
-            {"Feature": "Scheduled Departure Hour", "Importance (%)": 95.7029},
-            {"Feature": "Airline: Southwest (WN)", "Importance (%)": 2.4549},
-            {"Feature": "Airline: Spirit (NK)", "Importance (%)": 1.5088},
-            {"Feature": "Dest Airport: Chicago (ORD)", "Importance (%)": 0.2799},
-            {"Feature": "Scheduled Duration (min)", "Importance (%)": 0.0535},
+            {"Feature": "Scheduled Departure Hour", "Importance (%)": 61.5843},
+            {"Feature": "Month (Seasonality)", "Importance (%)": 10.9034},
+            {"Feature": "Airline: Delta (DL)", "Importance (%)": 8.2142},
+            {"Feature": "Airline: Southwest (WN)", "Importance (%)": 5.1712},
+            {"Feature": "Scheduled Arrival Hour", "Importance (%)": 4.7831},
+            {"Feature": "Day of Week", "Importance (%)": 2.6093},
+            {"Feature": "Airline: Spirit (NK)", "Importance (%)": 2.2607},
+            {"Feature": "Airline: Alaska (AS)", "Importance (%)": 2.1771},
+            {"Feature": "Dest Airport: LaGuardia (LGA)", "Importance (%)": 0.5355},
+            {"Feature": "Origin Airport: LaGuardia (LGA)", "Importance (%)": 0.4105},
         ]).sort_values("Importance (%)", ascending=True)
         fig_fi = px.bar(
             fi_df,
@@ -1427,25 +1478,25 @@ elif active_page == "Classification":
         fig_fi.update_traces(
             textposition="outside",
             cliponaxis=False,
-            textfont=dict(family="JetBrains Mono, monospace", size=10.5, color="#1A1D46"),
+            textfont=dict(family="JetBrains Mono, monospace", size=10, color="#1A1D46"),
             hovertemplate="<b>%{y}</b><br>Split Importance: %{x:.4f}%<extra></extra>",
         )
-        fig_fi.update_layout(coloraxis_showscale=False, yaxis_title="", xaxis_title="Split Importance (%)", xaxis_range=[0, 126])
-        style_fig(fig_fi, height=355, title="Top Decision Tree Features (M5 Spark Split)", bottom_legend=False)
-        fig_fi.update_layout(margin=dict(l=20, r=50))
+        fig_fi.update_layout(coloraxis_showscale=False, yaxis_title="", xaxis_title="Split Importance (%)", xaxis_range=[0, 82])
+        style_fig(fig_fi, height=410, title="Top 10 Weighted Decision Tree Features (M5)", bottom_legend=False)
+        fig_fi.update_layout(margin=dict(l=20, r=52))
         st.plotly_chart(fig_fi, width="stretch", config=PLOT_CFG)
 
     with txt_col:
         st.markdown(
             """
-            <div class="note-box note-rose" style="min-height: 355px; margin-top: 0;">
+            <div class="note-box note-rose" style="min-height: 410px; margin-top: 0;">
             <b>Key Classification Takeaways (M4 & M5)</b><br><br>
-            <b>1. Accuracy Paradox (83.93% Acc, 0.00 F1):</b><br>
-            With 80.5% on-time flights in Train at threshold <code>0.5</code>, both default models predict <code>0</code> for all flights — matching the Majority Baseline.<br><br>
-            <b>2. Ranking Signal Exists:</b><br>
-            <code>ROC-AUC</code> shows Logistic Regression (<code>0.5992</code>) outperforms Decision Tree (<code>0.5746</code>) and random chance (<code>0.500</code>).<br><br>
-            <b>3. Departure Hour Dominates (95.7%):</b><br>
-            Toggle <b>M5 Class-Weighted Tree</b> above to see True Positives jump from <code>0 → 45,271</code>.
+            <b>1. Overcoming the Accuracy Paradox (<code>weightCol ≈ 4.14</code>):</b><br>
+            The Majority Baseline scores <code>83.93%</code> accuracy with <code>0.00</code> F1 (0 delays caught). Inverse class weighting enables Logistic Regression to catch <b>92,227</b> delays (<code>40.55%</code> Recall, <code>0.2822</code> F1) and Decision Tree to catch <b>45,271</b> delays (<code>19.91%</code> Recall, <code>0.2101</code> F1).<br><br>
+            <b>2. Recall vs. Accuracy Trade-off:</b><br>
+            Logistic Regression leads overall in <code>F1</code> (<code>0.2822</code>) and <code>ROC-AUC</code> (<code>0.5987</code>) with 2× higher Recall, while Decision Tree preserves higher overall accuracy (<code>75.94%</code> vs. <code>66.84%</code>) and higher October ROC-AUC (<code>0.6091</code>).<br><br>
+            <b>3. Richer Multi-Feature Splits:</b><br>
+            Class weighting distributes tree importance across Departure Hour (<code>61.6%</code>), Month (<code>10.9%</code>), Carriers (<code>DL</code>, <code>WN</code>, <code>NK</code>, <code>AS</code>), Arrival Hour (<code>4.8%</code>), Day of Week (<code>2.6%</code>), and <code>LGA</code>.
             </div>
             """,
             unsafe_allow_html=True,
@@ -1597,7 +1648,7 @@ elif active_page == "Summary & Viva":
             """<div class="stage-card">
             <span class="stage-badge">03 · ML HONESTY</span>
             <h4>Limits of Pre-Departure ML</h4>
-            <p>Under strict chronological testing with zero leakage, schedules alone yield modest ranking signal (<code>ROC-AUC 0.5992</code>) and <code>R² ≈ 0</code> — proving live weather/turnaround feeds are essential.</p>
+            <p>Under strict chronological testing with zero leakage, class-weighted schedules catch 92K+ delays (<code>F1 0.2822</code>, <code>ROC-AUC 0.5987</code>) while <code>R² ≈ 0</code> — proving live weather &amp; turnaround feeds are essential.</p>
             </div>""",
             unsafe_allow_html=True,
         )
@@ -1623,8 +1674,8 @@ elif active_page == "Summary & Viva":
             "In October (inside the chronological Test set), all 482,878 eligible flights have ORIGIN_CAT='UNKNOWN' and DEST_CAT='UNKNOWN', which never appeared in Jan–Sep training. Using 'skip' would have dropped all of October from evaluation; 'keep' routes unseen categories safely into an extra bucket.",
         ),
         (
-            "Why did Logistic Regression & Decision Tree get 83.93% Accuracy with 0.00 F1 at threshold 0.5?",
-            "Because 80.55% of training flights are on-time and pre-departure schedule features alone rarely yield P(late) >= 0.5 under starter regularization. This demonstrates the Accuracy Paradox. Logistic Regression still achieved 0.5992 ROC-AUC, and M5's class-weighted Decision Tree raised True Positives from 0 to 45,271 (19.9% Recall).",
+            "How did we handle Class Imbalance (80.5% On-Time vs. 19.5% Late) and the Accuracy Paradox?",
+            "The Majority Baseline gets 83.93% Accuracy with 0.00 F1 (0 delays caught) — a textbook Accuracy Paradox. Both Member 4 (Logistic Regression) and Member 5 (Decision Tree) applied inverse class weighting (weightCol = n0/n1 ≈ 4.14) on training data only. This lifted Logistic Regression to 92,227 True Positives (40.55% Recall, 0.2822 F1, 0.5987 ROC-AUC) and Decision Tree to 45,271 True Positives (19.91% Recall, 0.2101 F1, 0.5695 ROC-AUC), highlighting the classic Recall vs. Accuracy trade-off.",
         ),
         (
             "Why is R² near zero / slightly negative in Regression (and why did we clip at 0)?",
